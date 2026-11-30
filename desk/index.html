@@ -85,7 +85,7 @@ input[type=range]{width:100%;accent-color:var(--pink)}
 @keyframes tpop{0%{transform:translate(-50%,-50%) scale(.1) rotate(0)}18%{transform:translate(-50%,-50%) scale(1.18) rotate(calc(var(--r)*.3))}28%{transform:translate(-50%,-50%) scale(1) rotate(calc(var(--r)*.4));opacity:1}65%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% - var(--up))) scale(1) rotate(var(--r));opacity:0}}
 .thint{font-size:12px;color:#9a8;margin-top:6px;text-align:center}
 .bpick{display:flex;gap:8px;justify-content:center;align-items:center;margin:6px auto 2px;flex-wrap:wrap}.bpick b{font-size:12px;color:#8a7c99;width:100%;text-align:center;font-weight:700}
-.bpick button{width:54px;height:54px;border-radius:50%;border:3px solid #eee3f5;background:#fff no-repeat;background-size:89px auto;background-position:-22px -4px;cursor:pointer;padding:0;transition:.15s}.bpick button:hover{transform:scale(1.08)}.bpick button.on{border-color:#ff5a8c;box-shadow:0 0 0 3px #ffd6e3}
+.bpick button{width:46px;height:46px;border-radius:50%;border:3px solid #eee3f5;background:#fff no-repeat;background-size:cover;background-position:center;cursor:pointer;padding:0;transition:.15s}.bpick button:hover{transform:scale(1.08)}.bpick button.on{border-color:#ff5a8c;box-shadow:0 0 0 3px #ffd6e3}
 canvas.buddy{width:100%;max-width:320px;display:block;margin:0 auto;background:transparent!important}
 @media (max-width:640px){.hero,.maker{grid-template-columns:1fr}.hero canvas{max-width:320px;margin:0 auto;display:block}.steps{grid-template-columns:1fr}.top h1{font-size:16px}.dl span.t{display:none}}
 </style>
@@ -307,10 +307,20 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
 </script>
 <script>
 // 새 캐릭터: 양반다리 안경 친구 — 앱(v18)과 같은 방식으로 누른 키에 검지 끝이 가서 꾹
-window.BUDDY=(()=>{const I={};const IMG=n=>{const im=new Image();im.src='buddy/'+n+'.png?v=11';return im};I.mouse=IMG('mouse');I.kb=IMG('kb');
+window.BUDDY=(()=>{const I={};const IMG=n=>{const im=new Image();im.src='buddy/'+n+'.png?v=12';return im};I.mouse=IMG('mouse');I.kb=IMG('kb');
 // 캐릭터 목록 — 새 캐릭터는 여기에 한 줄 추가 (그림 5장: 몸통·손·마우스 쥔 손·조는 얼굴·웃는 얼굴)
 const CH=[{pre:'',name:'1번 · 안경 락커',hk:.25,tipL:[352,454],cuffL:[[18,90],[375,90]],tipR:[118,452],cuffR:[[85,90],[437,90]],shL:[658,690],shR:[882,690],hmk:.17,hmMc:[370,800],hmB1:[760,20],hmB2:[990,300],slv:'rgb(192,187,193)'},
- {pre:'c2_',name:'2번 · 긴 머리 아이돌',hk:.22,tipL:[388,565],cuffL:[[23,90],[328,90]],tipR:[132,564],cuffR:[[190,90],[498,90]],shL:[668,690],shR:[880,690],hmk:.183,hmMc:[320,880],hmB1:[640,30],hmB2:[1040,230],slv:'rgb(246,233,214)'}];
+ {pre:'c2_',name:'2번 · 긴 머리 아이돌',hk:.22,tipL:[388,565],cuffL:[[23,90],[328,90]],tipR:[132,564],cuffR:[[190,90],[498,90]],shL:[668,690],shR:[880,690],hmk:.183,hmMc:[320,880],hmB1:[640,30],hmB2:[1040,230],slv:'rgb(246,233,214)'},
+ {pre:'c3_',name:'3번 · 치즈냥',hk:0.2682,tipL:[234, 481],cuffL:[[52, 30], [424, 30]],tipR:[231, 481],cuffR:[[43, 30], [413, 30]],shL:[586, 751],shR:[954, 751],hmk:0.2682,hmMc:[253, 512],hmB1:[71, 75],hmB2:[443, 75],face:[423, 244],slv:'rgb(253,200,124)'},
+ {pre:'c4_',name:'4번 · 삼색냥',hk:0.2682,tipL:[234, 481],cuffL:[[52, 30], [424, 30]],tipR:[231, 481],cuffR:[[43, 30], [413, 30]],shL:[584, 751],shR:[956, 751],hmk:0.2682,hmMc:[253, 512],hmB1:[71, 75],hmB2:[443, 75],face:[420, 244],slv:'rgb(250,249,250)'},
+ {pre:'c5_',name:'5번 · 턱시도냥',hk:0.2682,tipL:[234, 481],cuffL:[[52, 30], [424, 30]],tipR:[231, 481],cuffR:[[43, 30], [413, 30]],shL:[584, 751],shR:[956, 751],hmk:0.2682,hmMc:[253, 512],hmB1:[71, 75],hmB2:[443, 75],face:[419, 244],slv:'rgb(248,248,248)'},
+ {pre:'c6_',name:'6번 · 고등어냥',hk:0.2682,tipL:[234, 481],cuffL:[[52, 30], [424, 30]],tipR:[231, 481],cuffR:[[43, 30], [413, 30]],shL:[587, 751],shR:[953, 751],hmk:0.2682,hmMc:[253, 512],hmB1:[71, 75],hmB2:[443, 75],face:[425, 244],slv:'rgb(249,248,247)'},
+ {pre:'c7_',name:'7번 · 샴냥',hk:0.2682,tipL:[234, 481],cuffL:[[52, 30], [424, 30]],tipR:[231, 481],cuffR:[[43, 30], [413, 30]],shL:[587, 751],shR:[953, 751],hmk:0.2682,hmMc:[253, 512],hmB1:[71, 75],hmB2:[443, 75],face:[425, 244],slv:'rgb(253,242,224)'},
+ {pre:'c8_',name:'8번 · 초코 턱시도냥',hk:0.2682,tipL:[234, 481],cuffL:[[52, 30], [424, 30]],tipR:[231, 481],cuffR:[[43, 30], [413, 30]],shL:[584, 751],shR:[956, 751],hmk:0.2682,hmMc:[253, 512],hmB1:[71, 75],hmB2:[443, 75],face:[420, 244],slv:'rgb(250,248,249)'},
+ {pre:'c9_',name:'9번 · 점박이냥',hk:0.2682,tipL:[234, 481],cuffL:[[52, 30], [424, 30]],tipR:[231, 481],cuffR:[[43, 30], [413, 30]],shL:[584, 751],shR:[956, 751],hmk:0.2682,hmMc:[253, 512],hmB1:[71, 75],hmB2:[443, 75],face:[419, 244],slv:'rgb(249,248,246)'},
+ {pre:'c10_',name:'10번 · 회색냥',hk:0.2682,tipL:[234, 481],cuffL:[[52, 30], [424, 30]],tipR:[231, 481],cuffR:[[43, 30], [413, 30]],shL:[584, 751],shR:[956, 751],hmk:0.2682,hmMc:[253, 512],hmB1:[71, 75],hmB2:[443, 75],face:[419, 244],slv:'rgb(142,137,137)'},
+ {pre:'c11_',name:'11번 · 까망냥',hk:0.2682,tipL:[234, 481],cuffL:[[52, 30], [424, 30]],tipR:[231, 481],cuffR:[[43, 30], [413, 30]],shL:[586, 751],shR:[954, 751],hmk:0.2682,hmMc:[253, 512],hmB1:[71, 75],hmB2:[443, 75],face:[423, 244],slv:'rgb(78,76,76)'},
+ {pre:'c12_',name:'12번 · 러시안블루',hk:0.2682,tipL:[234, 481],cuffL:[[52, 30], [424, 30]],tipR:[231, 481],cuffR:[[43, 30], [413, 30]],shL:[587, 751],shR:[953, 751],hmk:0.2682,hmMc:[253, 512],hmB1:[71, 75],hmB2:[443, 75],face:[424, 244],slv:'rgb(151,158,176)'}];
 for(const c of CH){c.I={};for(const n of ['body','hand_l','hand_r','hand_mouse','face_sleep','face_happy'])c.I[n]=IMG(c.pre?c.pre+n:(n==='body'?'body':n))}
 let C=CH[0],ci=0;
 // 정면 키보드(위아래 뒤집음): 스프라이트 좌표 → 몸통 그림 좌표. left=true 면 화면 왼쪽 손(캐릭터 오른손)
@@ -331,7 +341,7 @@ function cur(h,n){if(h===L&&mouseMode(n)){const t=[MC0[0]+sx,MC0[1]+sy];const p=
   if(n-h.last>650&&h.to!==h.rest){h.from=pos(h,n);h.to=h.rest;h.move=n}return pos(h,n)}
 function press(code){const k=key(code),n=now(),h=k.left?L:R;lastInput=n;h.from=pos(h,n);h.to=[k.x,k.y];h.move=n;h.press=n+55;h.last=n;glow=[k.x,k.y];glowAt=n+55}
 let HK,HMK,HM_MC,HM_B1,HM_B2,HAND,SLV;
-function fillPick(){document.querySelectorAll('.bpick').forEach(el=>{if(!el.childElementCount){el.innerHTML='<b>캐릭터 선택</b>'+CH.map((c,i)=>`<button type="button" title="${c.name}" aria-label="${c.name}" style="background-image:url(buddy/${c.pre||''}body.png?v=11)" data-i="${i}"></button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)}}el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===ci))})}
+function fillPick(){document.querySelectorAll('.bpick').forEach(el=>{if(!el.childElementCount){el.innerHTML='<b>캐릭터 선택</b>'+CH.map((c,i)=>`<button type="button" title="${c.name}" aria-label="${c.name}" style="background-image:url(buddy/${c.pre||''}thumb.png?v=12)" data-i="${i}"></button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)}}el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===ci))})}
 function pick(i){setChar(i);const n=now();for(let k=0;k<6;k++)spawn(0,600+k*60,300,n)}
 setInterval(fillPick,400);
 function setChar(i){ci=((i%CH.length)+CH.length)%CH.length;C=CH[ci];Object.assign(I,C.I);try{fillPick()}catch(e){}HK=C.hk;HMK=C.hmk;HM_MC=C.hmMc;HM_B1=C.hmB1;HM_B2=C.hmB2;SLV=C.slv;
@@ -354,7 +364,7 @@ function patting(cv){if(cX<0)return false;const r=cv.getBoundingClientRect();con
 function draw(cv,n){const g=cv.getContext('2d'),s=cv.width/1040;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(s,0,0,s,-160*s,0);
   const pat=patting(cv);if(pat)lastInput=n;const idle=n-lastInput,rock=false,doze=!rock&&idle>=20000;
   if(rock){const im=Math.floor(n/320)%2?I.rock2:I.rock1,bob=-10*Math.abs(Math.sin(n/320*Math.PI));if(im.complete&&im.naturalWidth)g.drawImage(im,352,12+bob,im.naturalWidth*2,im.naturalHeight*2);if(n-lastSpawn>350){lastSpawn=n;spawn(2,980+Math.random()*160,520,n)}drawFx(g,n);return}
-  if(I.body.complete&&I.body.naturalWidth)g.drawImage(I.body,160,0,1040,1024);{const fim=pat?I.face_happy:doze?I.face_sleep:null;if(fim&&fim.complete&&fim.naturalWidth)g.drawImage(fim,560,290,fim.naturalWidth*2,fim.naturalHeight*2)}
+  if(I.body.complete&&I.body.naturalWidth)g.drawImage(I.body,160,0,1040,1024);{const fim=pat?I.face_happy:doze?I.face_sleep:null;if(fim&&fim.complete&&fim.naturalWidth)g.drawImage(fim,(C.face||[560,290])[0],(C.face||[560,290])[1],fim.naturalWidth*2,fim.naturalHeight*2)}
   if(pat&&n-lastSpawn>220){lastSpawn=n;spawn(0,680+Math.random()*180,150,n)}if(doze&&n-lastSpawn>900){lastSpawn=n;spawn(1,960,230,n)}
   if(I.kb.complete&&I.kb.naturalWidth)g.drawImage(I.kb,KX,KY,1380*KS,235*KS);
   sx+=((mx-.5)*60-sx)*.35;sy+=((my-.5)*28-sy)*.35;const mc=[MC0[0]+sx,MC0[1]+sy],gr=mouseMode(n)&&dist(cur(L,n),mc)<24,cb=n-clickAt>=0&&n-clickAt<160?Math.sin(Math.PI*(n-clickAt)/160):0;
