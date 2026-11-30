@@ -84,6 +84,7 @@ input[type=range]{width:100%;accent-color:var(--pink)}
 .tpop{position:fixed;z-index:60;pointer-events:none;min-width:30px;height:30px;padding:0 7px;border-radius:9px;background:#fff;border:2.5px solid #28282f;box-shadow:0 3px 0 rgba(0,0,0,.22);font:900 17px/25px "Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center;transform:translate(-50%,-50%) scale(.1);animation:tpop 1.1s ease-out forwards}
 @keyframes tpop{0%{transform:translate(-50%,-50%) scale(.1) rotate(0)}18%{transform:translate(-50%,-50%) scale(1.18) rotate(calc(var(--r)*.3))}28%{transform:translate(-50%,-50%) scale(1) rotate(calc(var(--r)*.4));opacity:1}65%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% - var(--up))) scale(1) rotate(var(--r));opacity:0}}
 .thint{font-size:12px;color:#9a8;margin-top:6px;text-align:center}
+button.bnext{display:block;margin:4px auto 0;border:1px solid #e4d9ef;background:#fff;border-radius:999px;padding:6px 14px;font:700 13px inherit;cursor:pointer;color:#4a3b5c}
 canvas.buddy{width:100%;max-width:320px;display:block;margin:0 auto;background:transparent!important}
 @media (max-width:640px){.hero,.maker{grid-template-columns:1fr}.hero canvas{max-width:320px;margin:0 auto;display:block}.steps{grid-template-columns:1fr}.top h1{font-size:16px}.dl span.t{display:none}}
 </style>
@@ -105,7 +106,7 @@ canvas.buddy{width:100%;max-width:320px;display:block;margin:0 auto;background:t
 </section>
 <section id="make">
   <div class="card maker">
-    <div><canvas id="mkCv" class="buddy" width="520" height="512"></canvas><p class="note" id="mkNote"></p></div>
+    <div><canvas id="mkCv" class="buddy" width="520" height="512"></canvas><button type="button" class="bnext" onclick="BUDDY.next()">🔄 캐릭터 바꾸기 (앱에서는 캐릭터 더블클릭)</button><p class="note" id="mkNote"></p></div>
     <div>
       <div class="card" style="background:#fff7e0;border:1px solid #ffe2a0;margin:0 0 12px;padding:12px 14px;font-size:14px;line-height:1.6">✨ 캐릭터가 <b>양반다리로 앉아 타자 치는 친구</b>로 새로 바뀌었어요. 얼굴·옷 꾸미기는 새 캐릭터에 맞춰 곧 다시 열려요.</div><div id="oldMk" style="display:none"><label class="f" style="margin-top:0">① 얼굴 고르기</label>
       <div class="tiles" id="mkFace"></div>
@@ -167,13 +168,13 @@ function show(t){document.querySelectorAll('.tabs button').forEach(x=>x.classLis
 let ME=null;
 const kst=(o=0)=>new Date(Date.now()+9*3600e3-o*86400e3).toISOString().slice(0,10);
 async function loadMe(){const box=$('me');
-  if(!UID){box.innerHTML=`<div class="card intro"><canvas class="buddy" width="520" height="512" style="max-width:240px;margin:0 auto 6px"></canvas><h3>내가 하루에 키보드를<br><b>몇 번</b> 누르는지 아세요?</h3><p>바탕화면 위에서 양반다리 친구가 내가 누른 키를 손가락으로 똑같이 따라 쳐요.<br>날짜별 기록이 쌓이고, 다른 사람들과 랭킹도 겨룰 수 있어요.</p><a class="dl" href="TypingFriends-win.zip" download>⬇ 윈도우 앱 무료로 받기</a><div class="steps"><div><b>① 압축 풀고 실행</b>카톡처럼 다음부터는 컴퓨터 켜면 자동으로 떠요</div><div><b>② 캐릭터를 클릭</b>내 기록 페이지가 열려요 (이 페이지!)</div><div><b>③ 랭킹·캐릭터</b>순위를 보고 다른 사람들과 겨뤄요</div></div><p class="note" id="thint">⌨ 지금 아무 키나 눌러보세요. 글자가 톡톡 튀어나와요! (윈도우 앱도 똑같아요)</p><p class="note">무슨 키를 눌렀는지는 절대 저장하지 않아요. 누른 <b>횟수</b>만 세요.</p></div>`;return}
+  if(!UID){box.innerHTML=`<div class="card intro"><canvas class="buddy" width="520" height="512" style="max-width:240px;margin:0 auto 6px"></canvas><button type="button" class="bnext" onclick="BUDDY.next()">🔄 캐릭터 바꾸기</button><h3>내가 하루에 키보드를<br><b>몇 번</b> 누르는지 아세요?</h3><p>바탕화면 위에서 양반다리 친구가 내가 누른 키를 손가락으로 똑같이 따라 쳐요.<br>날짜별 기록이 쌓이고, 다른 사람들과 랭킹도 겨룰 수 있어요.</p><a class="dl" href="TypingFriends-win.zip" download>⬇ 윈도우 앱 무료로 받기</a><div class="steps"><div><b>① 압축 풀고 실행</b>카톡처럼 다음부터는 컴퓨터 켜면 자동으로 떠요</div><div><b>② 캐릭터를 클릭</b>내 기록 페이지가 열려요 (이 페이지!)</div><div><b>③ 랭킹·캐릭터</b>순위를 보고 다른 사람들과 겨뤄요</div></div><p class="note" id="thint">⌨ 지금 아무 키나 눌러보세요. 글자가 톡톡 튀어나와요! (윈도우 앱도 똑같아요)</p><p class="note">무슨 키를 눌렀는지는 절대 저장하지 않아요. 누른 <b>횟수</b>만 세요.</p></div>`;return}
   box.innerHTML='<div class="card empty">불러오는 중…</div>';
   try{ME=await api('user','&u='+UID)}catch(e){box.innerHTML=`<div class="card empty">${e.status===404?'아직 기록이 없어요. 앱을 켜두면 1분 안에 첫 기록이 올라와요 🙂':'기록을 불러오지 못했어요 ('+e.message+')'}</div>`;return}
   await ready;const d=ME.days,t=ME.today,td=d[t]||[0,0];let K=0,C=0,best=null;for(const [day,v] of Object.entries(d)){K+=v[0];C+=v[1];if(!best||v[0]>d[best][0])best=day}
   let streak=0;for(let i=0;i<400;i++){const v=d[kst(i)];if(v&&(v[0]+v[1])>0)streak++;else if(i>0)break}
   const r=ME.rank,p=ME.profile;
-  box.innerHTML=`<div class="card hero"><canvas id="meCv" class="buddy" width="520" height="512"></canvas><div><div class="me-name">${esc(p.name)}</div><div class="me-sub">🔥 ${streak}일 연속 기록 ${KEY?'':'· <span style="color:#c93a68">이 기기에서는 수정 불가</span>'}</div>
+  box.innerHTML=`<div class="card hero"><canvas id="meCv" class="buddy" width="520" height="512"></canvas><button type="button" class="bnext" onclick="BUDDY.next()">🔄 캐릭터 바꾸기</button><div><div class="me-name">${esc(p.name)}</div><div class="me-sub">🔥 ${streak}일 연속 기록 ${KEY?'':'· <span style="color:#c93a68">이 기기에서는 수정 불가</span>'}</div>
    <div class="stats"><div class="stat"><small>오늘 타자</small><b class="k">${fmt(td[0])}</b><i>${r.todayKeys?r.todayKeys+'위 / '+r.todayUsers+'명':''}</i></div><div class="stat"><small>오늘 마우스 클릭</small><b class="m">${fmt(td[1])}</b><i>${r.todayClicks?r.todayClicks+'위':''}</i></div>
    <div class="stat"><small>지금까지 타자</small><b>${fmt(K)}</b><i>${r.allKeys?'전체 '+r.allKeys+'위':''}</i></div><div class="stat"><small>지금까지 클릭</small><b>${fmt(C)}</b><i>${r.allClicks?'전체 '+r.allClicks+'위':''}</i></div></div></div></div>
    <div class="card"><h2>📈 내 기록 그래프<span class="sp"></span><span class="seg" id="rng"><button data-v="0" class="on">시간대별</button><button data-v="7">7일</button><button data-v="30">30일</button></span></h2><div class="seg" id="hday" style="margin:0 0 8px"><button data-v="0" class="on">오늘</button><button data-v="1">어제</button><button data-v="7">7일 평균</button></div><canvas id="chart"></canvas><div class="legend"><span><i style="background:var(--key)"></i>타자</span><span><i style="background:var(--mouse)"></i>마우스 클릭</span><span id="cnote" style="flex-basis:100%">${best?`· 최고 기록 ${best.slice(5).replace('-','/')} 타자 ${fmt(d[best][0])}회`:''}</span></div></div>
@@ -305,7 +306,12 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
 </script>
 <script>
 // 새 캐릭터: 양반다리 안경 친구 — 앱(v18)과 같은 방식으로 누른 키에 검지 끝이 가서 꾹
-window.BUDDY=(()=>{const I={};for(const n of ['body','hand_l','hand_r','mouse','kb','hand_mouse','face_sleep','face_happy','rock1','rock2']){I[n]=new Image();I[n].src='buddy/'+n+'.png?v=10'}
+window.BUDDY=(()=>{const I={};const IMG=n=>{const im=new Image();im.src='buddy/'+n+'.png?v=11';return im};I.mouse=IMG('mouse');I.kb=IMG('kb');
+// 캐릭터 목록 — 새 캐릭터는 여기에 한 줄 추가 (그림 5장: 몸통·손·마우스 쥔 손·조는 얼굴·웃는 얼굴)
+const CH=[{pre:'',hk:.25,tipL:[352,454],cuffL:[[18,90],[375,90]],tipR:[118,452],cuffR:[[85,90],[437,90]],shL:[658,690],shR:[882,690],hmk:.17,hmMc:[370,800],hmB1:[760,20],hmB2:[990,300],slv:'rgb(192,187,193)'},
+ {pre:'c2_',hk:.22,tipL:[388,565],cuffL:[[23,90],[328,90]],tipR:[132,564],cuffR:[[190,90],[498,90]],shL:[668,690],shR:[880,690],hmk:.183,hmMc:[320,880],hmB1:[640,30],hmB2:[1040,230],slv:'rgb(246,233,214)'}];
+for(const c of CH){c.I={};for(const n of ['body','hand_l','hand_r','hand_mouse','face_sleep','face_happy'])c.I[n]=IMG(c.pre?c.pre+n:(n==='body'?'body':n))}
+let C=CH[0],ci=0;
 // 정면 키보드(위아래 뒤집음): 스프라이트 좌표 → 몸통 그림 좌표. left=true 면 화면 왼쪽 손(캐릭터 오른손)
 // 캐릭터 쪽에서 본 키보드: 스페이스바 줄이 캐릭터 쪽(위), 캐릭터 왼쪽 = 화면 오른쪽. left=true 면 화면 왼쪽 손
 const KX=388,KY=872,KS=.55,KB=(x,y)=>[KX+x*KS,KY+y*KS],CL='12345QWERTASDFGZXCVB';
@@ -317,18 +323,21 @@ function key(code){if(code==='Space'){const p=KB(733,29);return {x:p[0],y:p[1],l
   const p=KB(sx,sy);return {x:p[0],y:p[1],left:!(c&&CL.includes(c))}}
 const mk=r=>({rest:r,from:r,to:r,move:0,press:-1e9,last:-1e9});const kJ=key('KeyJ'),kF=key('KeyF'),L=mk([kJ.x,kJ.y]),R=mk([kF.x,kF.y]);let glow=null,glowAt=-1e9;
 const now=()=>performance.now(),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-let mx=.5,my=.5,sx=0,sy=0,mouseAt=-1e9,clickAt=-1e9,lastInput=performance.now(),cX=-1,cY=-1,lastSpawn=0;const FX=[];const MC0=[318,958],MSS=.7,HMK=.17,HM_MC=[370,800],HM_B1=[760,20],HM_B2=[990,300];
+let mx=.5,my=.5,sx=0,sy=0,mouseAt=-1e9,clickAt=-1e9,lastInput=performance.now(),cX=-1,cY=-1,lastSpawn=0;const FX=[];const MC0=[318,958],MSS=.7;
 function mouseMode(n){return n-mouseAt<1500&&n-L.last>350}
 function pos(h,n){const back=h.to===h.rest,dur=back?220:70;let t=Math.min(1,(n-h.move)/dur);t=1-(1-t)*(1-t);return [h.from[0]+(h.to[0]-h.from[0])*t,h.from[1]+(h.to[1]-h.from[1])*t]}
 function cur(h,n){if(h===L&&mouseMode(n)){const t=[MC0[0]+sx,MC0[1]+sy];const p=pos(h,n);h.last=n-400;if(dist(p,t)<24){h.from=h.to=t;h.move=n-1000;return t}h.from=p;h.to=t;h.move=n-15;return pos(h,n)}
   if(n-h.last>650&&h.to!==h.rest){h.from=pos(h,n);h.to=h.rest;h.move=n}return pos(h,n)}
 function press(code){const k=key(code),n=now(),h=k.left?L:R;lastInput=n;h.from=pos(h,n);h.to=[k.x,k.y];h.move=n;h.press=n+55;h.last=n;glow=[k.x,k.y];glowAt=n+55}
-const HK=.25,HAND={l:{img:'hand_l',tip:[352,454],cuff:[[18,90],[375,90]],sh:[658,690]},r:{img:'hand_r',tip:[118,452],cuff:[[85,90],[437,90]],sh:[882,690]}};
+let HK,HMK,HM_MC,HM_B1,HM_B2,HAND,SLV;
+function setChar(i){ci=((i%CH.length)+CH.length)%CH.length;C=CH[ci];Object.assign(I,C.I);HK=C.hk;HMK=C.hmk;HM_MC=C.hmMc;HM_B1=C.hmB1;HM_B2=C.hmB2;SLV=C.slv;
+  HAND={l:{img:'hand_l',tip:C.tipL,cuff:C.cuffL,sh:C.shL},r:{img:'hand_r',tip:C.tipR,cuff:C.cuffR,sh:C.shR}};try{localStorage.setItem('buddyChar',ci)}catch(e){}}
+let saved=0;try{saved=+localStorage.getItem('buddyChar')||0}catch(e){}setChar(saved);
 // 소매: 어깨(Am)에서 손목 소매(B1-B2)까지 재킷 팔
 function sleeve(g,Am,B1,B2){const Bm=[(B1[0]+B2[0])/2,(B1[1]+B2[1])/2];let dx=Bm[0]-Am[0],dy=Bm[1]-Am[1],len=Math.hypot(dx,dy)+.001,nx=-dy/len,ny=dx/len;if(len<30){nx=1;ny=0}
   const wa=40,wb=Math.max(34,dist(B1,B2)/2-6);const A1=[Am[0]+nx*wa,Am[1]+ny*wa],A2=[Am[0]-nx*wa,Am[1]-ny*wa],C1=[Bm[0]+nx*wb,Bm[1]+ny*wb],C2=[Bm[0]-nx*wb,Bm[1]-ny*wb];
   const cx=(A1[0]+A2[0]+C1[0]+C2[0])/4,cy=(A1[1]+A2[1]+C1[1]+C2[1])/4;const mid=(p,q)=>{const m=[(p[0]+q[0])/2,(p[1]+q[1])/2],Lq=Math.hypot(q[0]-p[0],q[1]-p[1])+.001;let ux=-(q[1]-p[1])/Lq,uy=(q[0]-p[0])/Lq;if((m[0]-cx)*ux+(m[1]-cy)*uy<0){ux=-ux;uy=-uy}return [m[0]+ux*.09*Lq,m[1]+uy*.09*Lq]};
-  const m1=mid(A1,C1),m2=mid(A2,C2);g.fillStyle='rgb(192,187,193)';g.beginPath();g.arc(Am[0],Am[1],wa,0,7);g.fill();g.beginPath();g.moveTo(...A1);g.quadraticCurveTo(...m1,...C1);g.lineTo(...C2);g.quadraticCurveTo(...m2,...A2);g.closePath();g.fill();
+  const m1=mid(A1,C1),m2=mid(A2,C2);g.fillStyle=SLV;g.beginPath();g.arc(Am[0],Am[1],wa,0,7);g.fill();g.beginPath();g.moveTo(...A1);g.quadraticCurveTo(...m1,...C1);g.lineTo(...C2);g.quadraticCurveTo(...m2,...A2);g.closePath();g.fill();
   g.strokeStyle='#2e1e1c';g.lineWidth=5.5;g.lineCap='round';g.beginPath();g.moveTo(...A1);g.quadraticCurveTo(...m1,...C1);g.stroke();g.beginPath();g.moveTo(...A2);g.quadraticCurveTo(...m2,...C2);g.stroke()}
 function hand(g,o,h,n){const tip=cur(h,n),pd=n-h.press,dip=pd>=0&&pd<110?7*Math.sin(Math.PI*pd/110):0;const im=I[o.img];const ox=tip[0]-o.tip[0]*HK,oy=tip[1]+dip-o.tip[1]*HK;
   sleeve(g,o.sh,[ox+o.cuff[0][0]*HK,oy+o.cuff[0][1]*HK],[ox+o.cuff[1][0]*HK,oy+o.cuff[1][1]*HK]);if(im.complete&&im.naturalWidth)g.drawImage(im,ox,oy,im.naturalWidth,im.naturalHeight)}
@@ -352,7 +361,8 @@ function draw(cv,n){const g=cv.getContext('2d'),s=cv.width/1040;g.setTransform(1
 addEventListener('mousemove',e=>{cX=e.clientX;cY=e.clientY;const x=e.clientX/innerWidth,y=e.clientY/innerHeight;if(Math.abs(x-mx)>.0015||Math.abs(y-my)>.0015){mouseAt=now();lastInput=mouseAt}mx=x;my=y},{passive:true});addEventListener('mouseleave',()=>{cX=-1});
 addEventListener('mousedown',()=>{const n=now();clickAt=n;mouseAt=n;L.press=n;lastInput=n});
 window.__buddyIdle=ms=>{lastInput=now()-ms};
-return {press,pos:code=>key(code)}})();
+document.addEventListener('dblclick',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('buddy')){setChar(ci+1);const n=now();for(let k=0;k<6;k++)spawn(0,600+k*60,300,n)}});
+return {press,pos:code=>key(code),next:()=>{setChar(ci+1);const n=now();for(let k=0;k<6;k++)spawn(0,600+k*60,300,n)},count:()=>CH.length}})();
 </script>
 </body>
 </html>
