@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fdf0dd">
+<title>타자치는 친구들 · 폰 얼굴</title>
+<style>
+html,body{margin:0;height:100%;background:#fdf0dd;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#chip{position:fixed;left:12px;top:10px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.85);color:#5b4636;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08);transition:opacity .6s}
+#rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:#fdf0dd;color:#5b4636;font-weight:800;font-size:18px;text-align:center}
+#rot b{font-size:44px}
+@media (orientation:portrait){#rot{display:flex}}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div id="chip">연결 중…</div>
+<div id="rot"><b>📱↻</b>폰을 가로로 눕혀주세요<br><span style="font-size:14px;font-weight:600;opacity:.7">화면을 한 번 누르면 전체화면이 돼요</span></div>
+<script>
+(()=>{
+const IMG={face:'p/face.jpg',sleep:'p/sleep.jpg',happy:'p/happy.jpg'};
+// 원본 그림(1536x1024) 기준 눈 위치
+const EYES=[{x:514,y:626,r:138},{x:1016,y:626,r:138}],IW=1536,IH=1024,BG='#fdf0dd';
+const I={};for(const k in IMG){I[k]=new Image();I[k].src=IMG[k]}
+const cv=document.getElementById('c'),g=cv.getContext('2d'),chip=document.getElementById('chip');
+let W=0,H=0,dpr=1;function fit(){dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr}addEventListener('resize',fit);fit();
+const now=()=>performance.now();
+// 상태
+let tx=0,ty=0,px=0,py=0,lastAct=now(),happyUntil=0,blinkAt=now()+2500,blinkUntil=0,keyAt=-1e9,seq=-1,connected=false,demo=false;
+const pops=[],fx=[];
+function look(nx,ny){tx=Math.max(-1,Math.min(1,nx));ty=Math.max(-1,Math.min(1,ny))}
+function act(){lastAct=now()}
+function letter(ch){if(!ch||ch===' ')return;pops.push({ch,t:now(),x:(Math.random()-.5)*.5,c:['#ff6b8a','#4d8dff','#2bb673','#ff9f1a','#9b6bff'][pops.length%5]})}
+function heart(){for(let i=0;i<5;i++)fx.push({k:'h',t:now()+i*90,x:.3+Math.random()*.4,y:.35+Math.random()*.1})}
+// PC 연결 (타자치는 친구들 앱이 같은 와이파이에서 신호를 보내줌)
+function connect(){
+  if(location.protocol==='https:'||/[?&]demo/.test(location.search)){demo=true;chip.textContent='체험 모드 · 화면을 만져보세요';setTimeout(()=>chip.style.opacity=0,4000);return}
+  let es;try{es=new EventSource('ev')}catch(e){demo=true;return}
+  es.onopen=()=>{connected=true;chip.textContent='PC 연결됨 🐾';chip.style.opacity=1;setTimeout(()=>chip.style.opacity=0,2500)};
+  es.onerror=()=>{connected=false;chip.textContent='PC 연결 끊김 · 다시 연결 중…';chip.style.opacity=1};
+  es.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}
+    look(d.x*2-1,d.y*2-1);
+    if(seq>=0&&d.k!==seq){keyAt=now();act();if(d.c)letter(d.c)}
+    if(d.m)act();seq=d.k;
+  };
+}
+connect();
+// 터치: 쓰다듬기 / 체험 모드에선 눈이 손가락을 따라옴
+let downAt=0,moved=0;
+cv.addEventListener('pointerdown',e=>{downAt=now();moved=0;act();
+  if(document.documentElement.requestFullscreen&&!document.fullscreenElement){document.documentElement.requestFullscreen().catch(()=>{});try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(_){}
+  if(demo)look(e.clientX/W*2-1,e.clientY/H*2-1)});
+cv.addEventListener('pointermove',e=>{if(demo)look(e.clientX/W*2-1,e.clientY/H*2-1);if(e.buttons||e.pointerType==='touch'){moved+=Math.abs(e.movementX||0)+Math.abs(e.movementY||0);act();if(moved>60){if(now()>happyUntil-900)heart();happyUntil=now()+1600;moved=0;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}}});
+cv.addEventListener('pointerup',e=>{if(now()-downAt<250&&moved<20){happyUntil=now()+1200;heart();try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}}});
+// 그리기
+function draw(){
+  const n=now();g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=BG;g.fillRect(0,0,W,H);
+  const idle=n-lastAct,sleeping=idle>25000,happy=n<happyUntil;
+  if(!sleeping&&n>blinkAt){blinkUntil=n+130;blinkAt=n+2500+Math.random()*3500}
+  const st=happy?'happy':sleeping?'sleep':(n<blinkUntil?'sleep':'face');const im=I[st].complete&&I[st].naturalWidth?I[st]:I.face;
+  // 화면 높이에 맞춰 머리가 아래에서 솟아오른 모양
+  const s=Math.min(H/IH,W/IW*1.25),dw=IW*s,dh=IH*s,ox=(W-dw)/2,oy=H-dh;
+  const bob=sleeping?Math.sin(n/900)*4:(n-keyAt<200?-3:0);
+  if(im.naturalWidth){
+    g.drawImage(im,ox,oy+bob,dw,dh);
+  }
+  if(st==='face'){
+    const typing=n-keyAt<500;let gx=tx,gy=ty;if(typing){gy=.75;gx=tx*.4+Math.sin(n/70)*.08}
+    px+=(gx-px)*.25;py+=(gy-py)*.25;
+    for(const e of EYES){const r=e.r*s,pr=r*.46,max=r-pr-6*s,cx=ox+e.x*s,cy=oy+bob+e.y*s;let dx=px,dy=py;const L=Math.hypot(dx,dy);if(L>1){dx/=L;dy/=L}
+      const qx=cx+dx*max,qy=cy+dy*max;g.fillStyle='#1d1616';g.beginPath();g.arc(qx,qy,pr,0,7);g.fill();
+      g.fillStyle='#fff';g.beginPath();g.arc(qx-pr*.32,qy-pr*.34,pr*.3,0,7);g.fill();g.beginPath();g.arc(qx+pr*.3,qy+pr*.28,pr*.12,0,7);g.fill()}
+  }
+  // 졸 때 Zzz
+  if(sleeping){g.fillStyle='#8a6f5a';g.textAlign='center';for(let i=0;i<3;i++){const t=((n/1400)+i/3)%1;g.globalAlpha=Math.sin(t*Math.PI);g.font=`800 ${(18+t*26)*s*3}px sans-serif`;g.fillText('Z',ox+dw*(.78+t*.08),oy+dh*(.3-t*.22))}g.globalAlpha=1}
+  // 하트
+  for(let i=fx.length-1;i>=0;i--){const f=fx[i],t=(n-f.t)/1300;if(t<0)continue;if(t>1){fx.splice(i,1);continue}g.globalAlpha=1-t;g.font=`${60*s*3}px sans-serif`;g.textAlign='center';g.fillText('💗',ox+dw*f.x,oy+dh*(f.y-t*.3));g.globalAlpha=1}
+  // 타자 친 글자가 아래에서 톡 튀어오름
+  for(let i=pops.length-1;i>=0;i--){const p=pops[i],t=(n-p.t)/900;if(t>1){pops.splice(i,1);continue}
+    const y=H-t*H*.35-H*.05,x=W/2+p.x*W,sz=Math.min(W,H)*.13*(t<.15?t/.15:1);g.globalAlpha=t>.7?(1-t)/.3:1;
+    g.fillStyle='#fff';g.strokeStyle='#2b2020';g.lineWidth=sz*.06;const bx=x-sz*.55,by=y-sz*.55,bw=sz*1.1;g.beginPath();g.roundRect?g.roundRect(bx,by,bw,bw,sz*.22):g.rect(bx,by,bw,bw);g.fill();g.stroke();
+    g.fillStyle=p.c;g.font=`800 ${sz*.7}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(p.ch,x,y+sz*.03);g.globalAlpha=1;g.textBaseline='alphabetic'}
+  requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+window.__face={look,letter,act,keyAt:()=>keyAt};
+})();
+</script>
+</body></html>
