@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>냥폰 · 폰을 고양이 얼굴로</title>
+<meta name="description" content="안 쓰는 폰을 책상 위 고양이 얼굴로. PC 마우스를 눈으로 따라오고, 타자를 치면 반응하고, 쓰다듬으면 좋아해요.">
+<meta property="og:title" content="냥폰 · 폰을 고양이 얼굴로"><meta property="og:image" content="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#fdf0dd;--ink:#4a2f17;--sub:#8a6a4c;--card:#fff;--acc:#ff8a3d;--line:#f0d7b4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#231a13;--ink:#fbead6;--sub:#c9ab8b;--card:#2f241b;--line:#4a3826}}
+:root[data-theme="dark"]{--bg:#231a13;--ink:#fbead6;--sub:#c9ab8b;--card:#2f241b;--line:#4a3826}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:28px 16px 60px}
+header{display:flex;align-items:center;gap:10px}header img{width:40px;height:40px;border-radius:12px}header b{font-size:20px}
+header a.home{margin-left:auto;color:var(--sub);text-decoration:none;font-size:14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin-top:28px}
+h1{font-size:40px;line-height:1.2;margin:0 0 12px;letter-spacing:-.02em}h1 em{font-style:normal;color:var(--acc)}
+.lead{font-size:17px;line-height:1.6;color:var(--sub);margin:0 0 22px}
+.dl{display:inline-flex;align-items:center;gap:8px;background:var(--acc);color:#fff;text-decoration:none;font-weight:800;padding:14px 22px;border-radius:16px;font-size:17px;box-shadow:0 8px 20px rgba(255,138,61,.35)}
+.dl small{font-weight:600;opacity:.85}
+.note{font-size:13px;color:var(--sub);margin-top:10px}
+.phone{position:relative;background:#1b1b1f;border-radius:34px;padding:12px;box-shadow:0 20px 50px rgba(80,40,10,.25)}
+.phone iframe{display:block;width:100%;aspect-ratio:19.5/9;border:0;border-radius:24px;background:#fdf0dd}
+.phone .hint{position:absolute;left:0;right:0;bottom:-30px;text-align:center;font-size:13px;color:var(--sub)}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:64px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.f b{display:block;font-size:26px;margin-bottom:6px}.f h3{margin:0 0 6px;font-size:16px}.f p{margin:0;font-size:14px;line-height:1.55;color:var(--sub)}
+.steps{margin-top:40px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 24px}
+.steps h2{margin:0 0 12px;font-size:20px}.steps ol{margin:0;padding-left:20px;line-height:1.9}
+.steps .warn{margin-top:12px;font-size:13px;color:var(--sub)}
+footer{margin-top:40px;text-align:center;font-size:13px;color:var(--sub)}
+@media (max-width:760px){.hero{grid-template-columns:1fr}h1{font-size:30px}.feat{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.feat{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<header><img src="icon.png" alt=""><b>냥폰</b><a class="home" href="/">🏠 게임 홈</a></header>
+<section class="hero">
+  <div>
+    <h1>안 쓰는 폰이<br><em>책상 위 고양이</em>가 돼요</h1>
+    <p class="lead">폰을 키보드 옆에 눕혀두면, 고양이가 PC 마우스를 눈으로 졸졸 따라오고 타자를 치면 같이 신나 해요. 쓰다듬으면 좋아하고, 일을 안 하면 꾸벅꾸벅 졸아요.</p>
+    <a class="dl" href="NyangPhone.zip" download>⬇ 윈도우용 받기 <small>무료 · 0.5MB</small></a>
+    <div class="note">윈도우 10/11 · 폰은 아이폰·안드로이드 모두 (앱 설치 없이 카메라로 QR만 찍으면 끝)</div>
+  </div>
+  <div class="phone"><iframe src="face/?demo" title="냥폰 체험"></iframe><div class="hint">👆 화면을 움직여 보거나 쓰다듬어 보세요</div></div>
+</section>
+<section class="feat">
+  <div class="f"><b>👀</b><h3>마우스를 따라보는 눈</h3><p>PC에서 마우스를 움직이면 눈동자가 따라가고 고개를 살짝 갸웃해요.</p></div>
+  <div class="f"><b>⌨️</b><h3>타자에 반응</h3><p>타자를 치면 키보드를 내려다보고, 친 글자가 화면에서 톡톡 튀어나와요. 빠르게 치면 반짝반짝 신나요.</p></div>
+  <div class="f"><b>❗</b><h3>클릭하면 깜짝</h3><p>마우스를 클릭할 때마다 깜짝 놀라며 폴짝 뛰어요.</p></div>
+  <div class="f"><b>💗</b><h3>쓰다듬기</h3><p>폰 화면을 손가락으로 쓰다듬으면 눈웃음을 짓고 하트가 나와요.</p></div>
+  <div class="f"><b>💤</b><h3>꾸벅꾸벅</h3><p>한동안 가만히 있으면 졸아요. 밤 11시가 넘으면 더 빨리 잠들어요.</p></div>
+  <div class="f"><b>🔒</b><h3>내 PC에서만</h3><p>폰과 PC가 같은 와이파이에서 직접 연결돼요. QR 안의 비밀 코드가 있어야만 접속돼요.</p></div>
+</section>
+<section class="steps">
+  <h2>시작하는 법</h2>
+  <ol>
+    <li>받은 파일의 압축을 풀고 <b>NyangPhone.exe</b>를 실행해요</li>
+    <li>PC에 뜬 <b>QR코드</b>를 폰 카메라로 찍어요 (폰과 PC는 같은 와이파이)</li>
+    <li>폰을 <b>가로로 눕히고</b> 화면을 한 번 누르면 전체화면 고양이 완성</li>
+  </ol>
+  <div class="warn">· 처음 실행할 때 파란 경고창이 뜨면 ‘추가 정보 → 실행’, 방화벽 창이 뜨면 ‘허용’을 눌러주세요.<br>· 다시 연결하려면 화면 오른쪽 아래 트레이의 냥폰 아이콘을 더블클릭하세요.</div>
+</section>
+<footer>냥폰 · 바인더 게임즈</footer>
+</div></body></html>
