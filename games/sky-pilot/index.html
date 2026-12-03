@@ -197,17 +197,40 @@ function placeRing(m){// 앞쪽 도로 위 하늘에 배치
 const cloudMat=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.9});const clouds=[];
 for(let i=0;i<18;i++){const g=new THREE.Group();for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(8+Math.random()*8,10,8),cloudMat);s.position.set(k*10-15,Math.random()*4,Math.random()*8);g.add(s)}scene.add(g);clouds.push(g)}
 
+/* ───────── 폭발 효과 ───────── */
+const boom={parts:[],shake:0,clear(){for(const p of this.parts)scene.remove(p.m);this.parts=[];this.shake=0}};
+const fireGeo=new THREE.SphereGeometry(1,12,10),debGeo=new THREE.BoxGeometry(1,1,1);
+function explode(at){boom.shake=1;
+  const add=(m,v,life,grow,kind)=>{m.position.copy(at);scene.add(m);boom.parts.push({m,v,life,t:0,grow,kind})};
+  for(let i=0;i<14;i++){const m=new THREE.Mesh(fireGeo,new THREE.MeshBasicMaterial({color:[0xfff3a0,0xffc23a,0xff7a1a,0xff3b1a][i%4],transparent:true,fog:false}));
+    m.scale.setScalar(1.5+Math.random()*2);add(m,new THREE.Vector3((Math.random()-.5)*22,(Math.random()-.2)*18,(Math.random()-.5)*22),0.9+Math.random()*0.5,9,'fire')}
+  for(let i=0;i<10;i++){const m=new THREE.Mesh(fireGeo,new THREE.MeshLambertMaterial({color:0x555a60,transparent:true,opacity:.8}));m.scale.setScalar(2+Math.random()*2);
+    add(m,new THREE.Vector3((Math.random()-.5)*8,6+Math.random()*8,(Math.random()-.5)*8),2.2+Math.random(),5,'smoke')}
+  for(let i=0;i<16;i++){const m=new THREE.Mesh(debGeo,new THREE.MeshLambertMaterial({color:i%3?0xffffff:0xe23b3b}));m.scale.set(.4+Math.random()*1.4,.2+Math.random()*.4,.4+Math.random()*1.2);
+    add(m,new THREE.Vector3((Math.random()-.5)*40,10+Math.random()*25,(Math.random()-.5)*40),2.5,0,'debris')}
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1,2.2,40),new THREE.MeshBasicMaterial({color:0xfff0b0,transparent:true,side:THREE.DoubleSide,fog:false}));ring.lookAt(cam.position);add(ring,new THREE.Vector3(),0.5,40,'wave');
+  flash=1.6;try{navigator.vibrate&&navigator.vibrate([80,40,160])}catch(e){}
+}
+function updBoom(dt){for(let i=boom.parts.length-1;i>=0;i--){const p=boom.parts[i];p.t+=dt;const k=p.t/p.life;if(k>=1){scene.remove(p.m);boom.parts.splice(i,1);continue}
+  if(p.kind==='debris'){p.v.y-=40*dt;p.m.rotation.x+=dt*8;p.m.rotation.y+=dt*6;if(p.m.position.y<0.3){p.m.position.y=0.3;p.v.multiplyScalar(.5);p.v.y=Math.abs(p.v.y)*.3}}
+  else p.v.multiplyScalar(Math.pow(0.12,dt));
+  p.m.position.addScaledVector(p.v,dt);
+  if(p.kind==='fire'){p.m.scale.multiplyScalar(1+p.grow*dt*(1-k)*.35);p.m.material.opacity=1-k*k}
+  else if(p.kind==='smoke'){p.m.scale.multiplyScalar(1+dt*.9);p.m.material.opacity=.8*(1-k)}
+  else if(p.kind==='wave'){p.m.scale.setScalar(1+k*p.grow);p.m.material.opacity=1-k}}
+  boom.shake=Math.max(0,boom.shake-dt*1.6)}
+
 /* ───────── 게임 상태 ───────── */
 const P={pos:new THREE.Vector3(),yaw:0,pitch:0,roll:0,speed:38};let state='menu',score=0,dist=0,t0=0;
 let best=0;try{best=+localStorage.getItem('skypilot_best')||0}catch(e){}$('best').textContent=best;
-function reset(){P.pos.set(CELL/2*0+ROAD/2,26,0);P.yaw=0;P.pitch=0;P.roll=0;P.speed=38;score=0;dist=0;lastCX=1e9;rebuildCity(P.pos.x,P.pos.z);
+function reset(){P.pos.set(ROAD/2,85,0);plane.visible=true;boom.clear();P.yaw=0;P.pitch=0;P.roll=0;P.speed=38;score=0;dist=0;lastCX=1e9;rebuildCity(P.pos.x,P.pos.z);
   rings.forEach(placeRing);clouds.forEach(c=>c.position.set(P.pos.x+(Math.random()-.5)*900,110+Math.random()*60,P.pos.z+(Math.random()-.5)*900))}
 function begin(){$('start').classList.add('hide');$('crash').classList.add('hide');reset();state='fly';t0=performance.now()}
 function restart(){begin()}
-function crash(why){if(state!=='fly')return;state='crash';const total=score+Math.floor(dist/10);
+function crash(why){if(state!=='fly')return;state='crash';explode(P.pos);plane.visible=false;const total=score+Math.floor(dist/10);
   if(total>best){best=total;try{localStorage.setItem('skypilot_best',best)}catch(e){}}$('best').textContent=best;
   $('crashWhy').textContent=why;$('crashSc').textContent=total+'점';$('crashBest').textContent='최고 기록 '+best+'점 · 날아간 거리 '+Math.floor(dist)+'m';
-  setTimeout(()=>$('crash').classList.remove('hide'),600);try{conn&&conn.open&&conn.send({t:'crash'})}catch(e){}}
+  setTimeout(()=>{if(state==='crash')$('crash').classList.remove('hide')},1900);try{conn&&conn.open&&conn.send({t:'crash'})}catch(e){}}
 $('again').onclick=restart;$('goKey').onclick=()=>{input.src='key';begin()};
 $('goSolo').onclick=async()=>{const ok=await askMotion();input.src=ok?'solo':'key';begin()};
 
@@ -243,9 +266,9 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
   // 카메라: 뒤·위에서 따라감
   if(state!=='crash'){const back=new THREE.Vector3(Math.sin(P.yaw)*18,6.5-P.pitch*6,Math.cos(P.yaw)*18);camPos.lerp(tmp.copy(P.pos).add(back),Math.min(1,dt*4));
     look.lerp(tmp.set(P.pos.x-Math.sin(P.yaw)*20,P.pos.y+1+P.pitch*8,P.pos.z-Math.cos(P.yaw)*20),Math.min(1,dt*6))}
-  else{camPos.y+=dt*3}
-  cam.position.copy(camPos);cam.lookAt(look);cam.rotation.z+=P.roll*0.25*(state==='fly'?1:0);
-  if(flash>0){flash-=dt*3;scene.background=SKY.clone().lerp(new THREE.Color(0xfff2b0),Math.max(0,flash))}else scene.background=SKY;
+  else{camPos.y+=dt*2;camPos.lerp(tmp.copy(P.pos).add(new THREE.Vector3(Math.sin(P.yaw)*30,14,Math.cos(P.yaw)*30)),dt*0.8);look.lerp(P.pos,dt*3)}
+  updBoom(dt);cam.position.copy(camPos);if(boom.shake>0)cam.position.add(tmp.set((Math.random()-.5),(Math.random()-.5),(Math.random()-.5)).multiplyScalar(boom.shake*2.5));cam.lookAt(look);cam.rotation.z+=P.roll*0.25*(state==='fly'?1:0);
+  if(flash>0){flash-=dt*3;scene.background=SKY.clone().lerp(new THREE.Color(0xffd27a),Math.min(1,Math.max(0,flash)))}else scene.background=SKY;
   R.render(scene,cam);requestAnimationFrame(loop)}
 let flash=0;requestAnimationFrame(loop);
 window.__sky={begin,P,input,state:()=>state,CODE};
