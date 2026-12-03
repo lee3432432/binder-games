@@ -1,228 +1,240 @@
 [
-  {
-    "id": "desk",
-    "title": "타자치는 친구들",
-    "desc": "바탕화면 캐릭터가 내 키보드·마우스를 따라 쳐요. 날짜별 기록, 전체 랭킹, 나만의 캐릭터 만들기까지.",
-    "thumb": "assets/thumbs/desk.jpg",
-    "url": "/desk/",
-    "tags": [
-      "바탕화면",
-      "랭킹",
-      "윈도우앱"
-    ],
-    "new": true
-  },
-  {
-    "id": "mac-roomba",
-    "title": "바탕화면 로봇청소기",
-    "desc": "지저분한 바탕화면을 로봇청소기가 돌아다니며 파일 아이콘을 쭉쭉 빨아들여요. 내 파일을 끌어다 놓아도 먹어요.",
-    "thumb": "assets/thumbs/mac-roomba.jpg",
-    "tags": [
-      "로봇청소기",
-      "바탕화면",
-      "힐링"
-    ],
-    "new": false
-  },
-  {
-    "id": "octave-check",
-    "title": "옥타브 체크",
-    "desc": "노래 영상을 올리면 AI가 음정을 뽑아서 가사 한 글자마다 몇 옥타브 무슨 음인지 노래방처럼 보여줘요. 최고음도 찾아주고 결과 영상 저장까지.",
-    "thumb": "assets/thumbs/octave-check.jpg",
-    "tags": [
-      "노래",
-      "AI",
-      "음역대"
-    ],
-    "new": false
-  },
-  {
-    "id": "ar-blaster",
-    "title": "AR 블래스터",
-    "desc": "휴대폰 카메라로 친구를 조준하고 화면을 꾹 누르면 발사! 맞으면 빨갛게 번쩍, 연막을 쏘면 얼굴에 홀로그램 구름이 붙어요.",
-    "thumb": "assets/thumbs/ar-blaster.jpg",
-    "tags": [
-      "카메라",
-      "AR",
-      "슈팅"
-    ],
-    "new": false
-  },
-  {
-    "id": "kal-gunmu",
-    "title": "칼군무 일치율",
-    "desc": "댄스 영상을 올리면 AI가 멤버마다 팔·다리 각도와 박자를 비교해서 칼군무 일치율을 알려줘요. 결과 영상도 저장 가능.",
-    "thumb": "assets/thumbs/kal-gunmu.jpg",
-    "tags": [
-      "AI",
-      "댄스",
-      "영상 분석"
-    ],
-    "new": false
-  },
-  {
-    "id": "croc-typer",
-    "title": "타자치는 악어",
-    "desc": "악어 후드를 쓴 캐릭터가 책상 뒤에서 내 키보드·마우스를 그대로 따라 해요. 키를 치면 같은 키를, 마우스를 움직이면 같이. 윈도우 앱 제공.",
-    "thumb": "assets/thumbs/croc-typer.jpg",
-    "tags": [
-      "데스크톱",
-      "악어",
-      "윈도우 앱"
-    ],
-    "new": false
-  },
-  {
-    "id": "dog-typer",
-    "title": "타자치는 강아지",
-    "desc": "강아지 후드를 쓴 캐릭터가 책상 뒤에서 내 키보드·마우스를 그대로 따라 해요. 키를 치면 같은 키를, 마우스를 움직이면 같이. 윈도우 앱 제공.",
-    "thumb": "assets/thumbs/dog-typer.jpg",
-    "tags": [
-      "데스크톱",
-      "강아지",
-      "윈도우 앱"
-    ],
-    "new": false
-  },
-  {
-    "id": "shiba-typer",
-    "title": "타자치는 토끼",
-    "desc": "바탕화면 책상 뒤 캐릭터가 내 키보드·마우스를 그대로 따라 해요. 키를 치면 같은 키를 누르고, 마우스를 움직이면 같이 움직여요. 윈도우 앱 제공.",
-    "thumb": "assets/thumbs/shiba-typer.jpg",
-    "tags": [
-      "데스크톱",
-      "타이핑",
-      "윈도우 앱"
-    ],
-    "new": false
-  },
-  {
-    "id": "cad-dance",
-    "title": "CAD 댄스",
-    "desc": "AutoCAD STRETCH 명령으로 막대인간 8명을 춤추게! 초록 걸치기 박스로 선택 → 기준점 클릭 → 마우스를 흔들면 8명이 똑같이 늘어나요.",
-    "thumb": "assets/thumbs/cad-dance.jpg",
-    "tags": [
-      "CAD",
-      "춤",
-      "드래그"
-    ],
-    "new": false
-  },
-  {
-    "id": "duck-choir",
-    "title": "꽥꽥 리듬게임",
-    "desc": "오리 합창단의 지휘자가 되어보세요. 떨어지는 음표를 탭하면 오리가 음정 맞춰 꽥! 작은 별·생일 축하·환희의 송가·캉캉을 꽥꽥으로 완곡하세요.",
-    "thumb": "assets/thumbs/duck-choir.jpg",
-    "tags": [
-      "리듬",
-      "오리",
-      "사운드"
-    ],
-    "new": false
-  },
-  {
-    "id": "func-draw",
-    "title": "함수로 그림 그리기",
-    "desc": "사진을 올리면 수백 개의 함수로 바꿔서 한 줄씩 그려요. 마지막엔 채색까지. Desmos에 붙여넣을 수 있는 수식도 복사됩니다.",
-    "thumb": "assets/thumbs/func-draw.jpg",
-    "tags": [
-      "수학",
-      "이미지",
-      "Desmos"
-    ],
-    "new": false
-  },
-  {
-    "id": "math-ecg",
-    "title": "수학 심전도",
-    "desc": "함수가 환자예요. 모니터로 흐르는 그래프 높이 그대로 소리가 나고, 전기충격·진정제·산소 차단 버튼으로 환자를 살리거나 보냅니다.",
-    "thumb": "assets/thumbs/math-ecg.jpg",
-    "tags": [
-      "수학",
-      "사운드",
-      "병맛"
-    ],
-    "new": false
-  },
-  {
-    "id": "math-art",
-    "title": "수학을 예술로",
-    "desc": "함수 하나 고르면 네온 그래프가 왼쪽부터 그려지고, 그래프 높이 그대로 소리가 나요. 하트·모기·구급차·최대공약수… 10가지.",
-    "thumb": "assets/thumbs/math-art.jpg",
-    "tags": [
-      "수학",
-      "소리",
-      "네온"
-    ],
-    "new": false
-  },
-  {
-    "id": "crawlpedia",
-    "title": "크롤피디아",
-    "desc": "백과사전 속을 기어다니는 네온 지네·거미·해파리가 마우스를 따라와요. 빛나는 단어를 뜯어 먹으며 몸이 길어지고, 붉은 단어는 독!",
-    "thumb": "assets/thumbs/crawlpedia.jpg",
-    "tags": [
-      "마우스",
-      "네온",
-      "아케이드"
-    ],
-    "new": false
-  },
-  {
-    "id": "find-my-phone",
-    "title": "내 폰 찾기",
-    "desc": "웹에서 버튼 하나 누르면 내 폰이 \"저 여기 있어요!\"라고 소리쳐요. 사이렌·고양이·사투리 등 소리 선택. (폰에 한 번 등록 필요)",
-    "thumb": "assets/thumbs/find-my-phone.jpg",
-    "tags": [
-      "도구",
-      "모바일"
-    ],
-    "new": false
-  },
-  {
-    "id": "cliff-bus",
-    "title": "절벽 버스",
-    "desc": "지붕까지 승객 30명을 태운 버스로 바다 절벽 산길을 달리세요. 마주 오는 트럭을 피하고, 한 번 미끄러지면 바다로 추락!",
-    "thumb": "assets/thumbs/cliff-bus.jpg",
-    "tags": [
-      "3D",
-      "운전",
-      "스릴"
-    ],
-    "new": false
-  },
-  {
-    "id": "night-slide",
-    "title": "야경 스카이슬라이드",
-    "desc": "300m 빌딩 옥상에서 출발하는 네온 투명 슬라이드. 1인칭으로 시속 200km, 번개 치는 밤하늘을 가로질러 옥상 수영장 정중앙을 노리세요.",
-    "thumb": "assets/thumbs/night-slide.jpg",
-    "tags": [
-      "3D",
-      "1인칭",
-      "스릴"
-    ],
-    "new": false
-  },
-  {
-    "id": "taxi-meter",
-    "title": "말 택시미터기",
-    "desc": "말이 달리는 택시미터기. 주행을 시작하면 실제 이동 거리와 속도로 요금이 올라가요. (예시 요금)",
-    "thumb": "assets/thumbs/taxi-meter.jpg",
-    "tags": [
-      "모바일",
-      "재미"
-    ],
-    "new": false
-  },
-  {
-    "id": "mega-waterslide",
-    "title": "메가 워터슬라이드",
-    "desc": "120m 초대형 워터슬라이드. 좌우로 조종해 코인을 모으고 시속 150km로 수영장 정중앙에 착지하세요!",
-    "thumb": "assets/thumbs/mega-waterslide.jpg",
-    "tags": [
-      "3D",
-      "레이싱"
-    ],
-    "new": false
-  }
+ {
+  "id": "sky-pilot",
+  "title": "폰 비행기",
+  "desc": "휴대폰이 조종기가 돼요. 폰을 좌우·앞뒤로 기울여 빌딩 숲 사이로 비행기를 날리고 금색 링을 통과하세요.",
+  "thumb": "assets/thumbs/sky-pilot.jpg",
+  "tags": [
+   "폰조종",
+   "비행",
+   "3D"
+  ],
+  "new": true
+ },
+ {
+  "id": "desk",
+  "title": "타자치는 친구들",
+  "desc": "바탕화면 캐릭터가 내 키보드·마우스를 따라 쳐요. 날짜별 기록, 전체 랭킹, 나만의 캐릭터 만들기까지.",
+  "thumb": "assets/thumbs/desk.jpg",
+  "url": "/desk/",
+  "tags": [
+   "바탕화면",
+   "랭킹",
+   "윈도우앱"
+  ],
+  "new": true
+ },
+ {
+  "id": "mac-roomba",
+  "title": "바탕화면 로봇청소기",
+  "desc": "지저분한 바탕화면을 로봇청소기가 돌아다니며 파일 아이콘을 쭉쭉 빨아들여요. 내 파일을 끌어다 놓아도 먹어요.",
+  "thumb": "assets/thumbs/mac-roomba.jpg",
+  "tags": [
+   "로봇청소기",
+   "바탕화면",
+   "힐링"
+  ],
+  "new": false
+ },
+ {
+  "id": "octave-check",
+  "title": "옥타브 체크",
+  "desc": "노래 영상을 올리면 AI가 음정을 뽑아서 가사 한 글자마다 몇 옥타브 무슨 음인지 노래방처럼 보여줘요. 최고음도 찾아주고 결과 영상 저장까지.",
+  "thumb": "assets/thumbs/octave-check.jpg",
+  "tags": [
+   "노래",
+   "AI",
+   "음역대"
+  ],
+  "new": false
+ },
+ {
+  "id": "ar-blaster",
+  "title": "AR 블래스터",
+  "desc": "휴대폰 카메라로 친구를 조준하고 화면을 꾹 누르면 발사! 맞으면 빨갛게 번쩍, 연막을 쏘면 얼굴에 홀로그램 구름이 붙어요.",
+  "thumb": "assets/thumbs/ar-blaster.jpg",
+  "tags": [
+   "카메라",
+   "AR",
+   "슈팅"
+  ],
+  "new": false
+ },
+ {
+  "id": "kal-gunmu",
+  "title": "칼군무 일치율",
+  "desc": "댄스 영상을 올리면 AI가 멤버마다 팔·다리 각도와 박자를 비교해서 칼군무 일치율을 알려줘요. 결과 영상도 저장 가능.",
+  "thumb": "assets/thumbs/kal-gunmu.jpg",
+  "tags": [
+   "AI",
+   "댄스",
+   "영상 분석"
+  ],
+  "new": false
+ },
+ {
+  "id": "croc-typer",
+  "title": "타자치는 악어",
+  "desc": "악어 후드를 쓴 캐릭터가 책상 뒤에서 내 키보드·마우스를 그대로 따라 해요. 키를 치면 같은 키를, 마우스를 움직이면 같이. 윈도우 앱 제공.",
+  "thumb": "assets/thumbs/croc-typer.jpg",
+  "tags": [
+   "데스크톱",
+   "악어",
+   "윈도우 앱"
+  ],
+  "new": false
+ },
+ {
+  "id": "dog-typer",
+  "title": "타자치는 강아지",
+  "desc": "강아지 후드를 쓴 캐릭터가 책상 뒤에서 내 키보드·마우스를 그대로 따라 해요. 키를 치면 같은 키를, 마우스를 움직이면 같이. 윈도우 앱 제공.",
+  "thumb": "assets/thumbs/dog-typer.jpg",
+  "tags": [
+   "데스크톱",
+   "강아지",
+   "윈도우 앱"
+  ],
+  "new": false
+ },
+ {
+  "id": "shiba-typer",
+  "title": "타자치는 토끼",
+  "desc": "바탕화면 책상 뒤 캐릭터가 내 키보드·마우스를 그대로 따라 해요. 키를 치면 같은 키를 누르고, 마우스를 움직이면 같이 움직여요. 윈도우 앱 제공.",
+  "thumb": "assets/thumbs/shiba-typer.jpg",
+  "tags": [
+   "데스크톱",
+   "타이핑",
+   "윈도우 앱"
+  ],
+  "new": false
+ },
+ {
+  "id": "cad-dance",
+  "title": "CAD 댄스",
+  "desc": "AutoCAD STRETCH 명령으로 막대인간 8명을 춤추게! 초록 걸치기 박스로 선택 → 기준점 클릭 → 마우스를 흔들면 8명이 똑같이 늘어나요.",
+  "thumb": "assets/thumbs/cad-dance.jpg",
+  "tags": [
+   "CAD",
+   "춤",
+   "드래그"
+  ],
+  "new": false
+ },
+ {
+  "id": "duck-choir",
+  "title": "꽥꽥 리듬게임",
+  "desc": "오리 합창단의 지휘자가 되어보세요. 떨어지는 음표를 탭하면 오리가 음정 맞춰 꽥! 작은 별·생일 축하·환희의 송가·캉캉을 꽥꽥으로 완곡하세요.",
+  "thumb": "assets/thumbs/duck-choir.jpg",
+  "tags": [
+   "리듬",
+   "오리",
+   "사운드"
+  ],
+  "new": false
+ },
+ {
+  "id": "func-draw",
+  "title": "함수로 그림 그리기",
+  "desc": "사진을 올리면 수백 개의 함수로 바꿔서 한 줄씩 그려요. 마지막엔 채색까지. Desmos에 붙여넣을 수 있는 수식도 복사됩니다.",
+  "thumb": "assets/thumbs/func-draw.jpg",
+  "tags": [
+   "수학",
+   "이미지",
+   "Desmos"
+  ],
+  "new": false
+ },
+ {
+  "id": "math-ecg",
+  "title": "수학 심전도",
+  "desc": "함수가 환자예요. 모니터로 흐르는 그래프 높이 그대로 소리가 나고, 전기충격·진정제·산소 차단 버튼으로 환자를 살리거나 보냅니다.",
+  "thumb": "assets/thumbs/math-ecg.jpg",
+  "tags": [
+   "수학",
+   "사운드",
+   "병맛"
+  ],
+  "new": false
+ },
+ {
+  "id": "math-art",
+  "title": "수학을 예술로",
+  "desc": "함수 하나 고르면 네온 그래프가 왼쪽부터 그려지고, 그래프 높이 그대로 소리가 나요. 하트·모기·구급차·최대공약수… 10가지.",
+  "thumb": "assets/thumbs/math-art.jpg",
+  "tags": [
+   "수학",
+   "소리",
+   "네온"
+  ],
+  "new": false
+ },
+ {
+  "id": "crawlpedia",
+  "title": "크롤피디아",
+  "desc": "백과사전 속을 기어다니는 네온 지네·거미·해파리가 마우스를 따라와요. 빛나는 단어를 뜯어 먹으며 몸이 길어지고, 붉은 단어는 독!",
+  "thumb": "assets/thumbs/crawlpedia.jpg",
+  "tags": [
+   "마우스",
+   "네온",
+   "아케이드"
+  ],
+  "new": false
+ },
+ {
+  "id": "find-my-phone",
+  "title": "내 폰 찾기",
+  "desc": "웹에서 버튼 하나 누르면 내 폰이 \"저 여기 있어요!\"라고 소리쳐요. 사이렌·고양이·사투리 등 소리 선택. (폰에 한 번 등록 필요)",
+  "thumb": "assets/thumbs/find-my-phone.jpg",
+  "tags": [
+   "도구",
+   "모바일"
+  ],
+  "new": false
+ },
+ {
+  "id": "cliff-bus",
+  "title": "절벽 버스",
+  "desc": "지붕까지 승객 30명을 태운 버스로 바다 절벽 산길을 달리세요. 마주 오는 트럭을 피하고, 한 번 미끄러지면 바다로 추락!",
+  "thumb": "assets/thumbs/cliff-bus.jpg",
+  "tags": [
+   "3D",
+   "운전",
+   "스릴"
+  ],
+  "new": false
+ },
+ {
+  "id": "night-slide",
+  "title": "야경 스카이슬라이드",
+  "desc": "300m 빌딩 옥상에서 출발하는 네온 투명 슬라이드. 1인칭으로 시속 200km, 번개 치는 밤하늘을 가로질러 옥상 수영장 정중앙을 노리세요.",
+  "thumb": "assets/thumbs/night-slide.jpg",
+  "tags": [
+   "3D",
+   "1인칭",
+   "스릴"
+  ],
+  "new": false
+ },
+ {
+  "id": "taxi-meter",
+  "title": "말 택시미터기",
+  "desc": "말이 달리는 택시미터기. 주행을 시작하면 실제 이동 거리와 속도로 요금이 올라가요. (예시 요금)",
+  "thumb": "assets/thumbs/taxi-meter.jpg",
+  "tags": [
+   "모바일",
+   "재미"
+  ],
+  "new": false
+ },
+ {
+  "id": "mega-waterslide",
+  "title": "메가 워터슬라이드",
+  "desc": "120m 초대형 워터슬라이드. 좌우로 조종해 코인을 모으고 시속 150km로 수영장 정중앙에 착지하세요!",
+  "thumb": "assets/thumbs/mega-waterslide.jpg",
+  "tags": [
+   "3D",
+   "레이싱"
+  ],
+  "new": false
+ }
 ]
