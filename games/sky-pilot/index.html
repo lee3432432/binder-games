@@ -5,6 +5,7 @@
 <meta name="description" content="휴대폰을 조종기로! 폰을 좌우·앞뒤로 기울여 PC 화면 속 비행기를 빌딩 숲 사이로 조종하는 게임">
 <meta property="og:title" content="폰 비행기 · 폰을 기울여 빌딩 사이를 날아요">
 <meta name="theme-color" content="#9fd3ff">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--ink:#1d2433;--sub:#5d6b85;--card:#fff;--acc:#ff4d4d;--bg:#9fd3ff}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -45,6 +46,17 @@ kbd{background:#eef3fb;border-radius:6px;padding:2px 7px;font-weight:800;color:v
 #recal{width:84px;border-radius:16px;border:1px solid #2c3139;background:#1a1d22;color:#9aa3ad;font:700 11px/1.3 inherit}
 #padSt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#d8ffe6;font:800 16px/1.5 -apple-system,"Apple SD Gothic Neo",sans-serif;width:80%}
 #padSt .btn{font-size:18px}
+#pad .side{display:contents}
+@media (orientation:landscape){
+ #pad{flex-direction:row;gap:10px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ #pad .bezel{flex:1;height:100%}
+ #pad .side{display:flex;flex-direction:column;gap:8px;width:clamp(150px,24vw,230px)}
+ #pad .lights{grid-template-columns:1fr 1fr;margin:0;flex:1;align-content:stretch}
+ #pad .lt{display:flex;align-items:center;justify-content:center;font-size:12px}
+ #pad .row{flex-direction:column;flex:1.2}
+ #boost{flex:2;font-size:15px}#recal{width:auto;flex:1}
+ #pad .bezel:before,#pad .bezel:after{box-shadow:none}
+}
 @media (max-width:720px){.grid2{grid-template-columns:1fr}.card{padding:20px 18px}.card h1{font-size:24px}#qr svg{width:140px;height:140px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -53,6 +65,7 @@ kbd{background:#eef3fb;border-radius:6px;padding:2px 7px;font-weight:800;color:v
 <canvas id="g"></canvas>
 <div class="hud" id="hud"><div class="pill"><small>점수</small><span id="sc">0</span></div><div class="pill"><small>거리</small><span id="dist">0</span>m</div><div class="pill"><small>최고</small><span id="best">0</span></div></div>
 <div class="pill" id="tko" style="position:fixed;left:50%;top:70px;transform:translateX(-50%);display:none;z-index:5;font-size:18px">🛫 이륙 중… 속도를 올리는 중</div>
+<button class="pill" id="snd" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;z-index:6;border:0;cursor:pointer;font:800 16px inherit">🔊 PC 화면을 한 번 클릭하면 소리가 나와요</button>
 <div class="pill" id="conn">📱 폰 연결 대기</div>
 
 <div class="ov" id="start"><div class="card">
@@ -78,8 +91,8 @@ kbd{background:#eef3fb;border-radius:6px;padding:2px 7px;font-weight:800;color:v
 
 <div id="pad">
   <div class="bezel"><canvas id="hudc"></canvas><div id="padSt">PC에 연결 중…</div></div>
-  <div class="lights"><div class="lt" id="ltGear">GEAR</div><div class="lt" id="ltBoost">BOOST</div><div class="lt" id="ltPull">PULL UP</div><div class="lt" id="ltMc">MASTER<br>CAUTION</div></div>
-  <div class="row"><button id="boost">🔥 AFTERBURNER</button><button id="recal">수평<br>다시맞춤</button></div>
+  <div class="side"><div class="lights"><div class="lt" id="ltGear">GEAR</div><div class="lt" id="ltBoost">BOOST</div><div class="lt" id="ltPull">PULL UP</div><div class="lt" id="ltMc">MASTER<br>CAUTION</div></div>
+  <div class="row"><button id="boost">🔥 AFTERBURNER</button><button id="recal">수평<br>다시맞춤</button></div></div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -92,10 +105,15 @@ const isTouch=matchMedia('(pointer:coarse)').matches;
 const input={x:0,y:0,boost:false,src:'none'};
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();if(state==='crash')restart()}});addEventListener('keyup',e=>keys[e.code]=false);
 let tilt={x:0,y:0},cal=null,lastOri=null;
-function onOri(e){if(e.gamma==null)return;lastOri={b:e.beta,g:e.gamma};if(!cal)cal={...lastOri};
-  const gx=Math.max(-1,Math.min(1,(e.gamma-cal.g)/30));const gy=Math.max(-1,Math.min(1,(e.beta-cal.b)/25));tilt={x:gx,y:gy}}
+// 화면 방향에 맞춰 기울기 축을 바꿈 (세로: 좌우=gamma, 가로: 좌우=beta)
+function scrAngle(){const a=(screen.orientation&&screen.orientation.angle!=null)?screen.orientation.angle:(window.orientation||0);return((a%360)+360)%360}
+function onOri(e){if(e.gamma==null)return;const a=scrAngle();let r,p;
+  if(a===90){r=e.beta;p=-e.gamma}else if(a===270){r=-e.beta;p=e.gamma}else{r=e.gamma;p=e.beta}
+  lastOri={r,p,a};if(!cal||cal.a!==a)cal={...lastOri};
+  const gx=Math.max(-1,Math.min(1,(r-cal.r)/28));const gy=Math.max(-1,Math.min(1,(p-cal.p)/24));tilt={x:gx,y:gy}}
 async function askMotion(){try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return false}}catch(e){return false}
   addEventListener('deviceorientation',onOri);let shakeT=0;addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a)return;const m=Math.hypot(a.x||0,a.y||0,a.z||0);if(m>25&&performance.now()-shakeT>1200){shakeT=performance.now();onShake()}});return true}
+function goFull(){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{});else if(d.webkitRequestFullscreen&&!document.webkitFullscreenElement)d.webkitRequestFullscreen()}catch(e){}}
 function onShake(){if(conn&&conn.open)conn.send({t:'shake'});else if(state==='crash')restart()}
 
 /* ───────── 폰 ↔ PC 연결 (같은 와이파이가 아니어도 됨) ───────── */
@@ -114,17 +132,47 @@ function hostPeer(){
 function padMode(){
   $('pad').classList.add('on');$('hud').style.display='none';$('conn').style.display='none';$('start').classList.add('hide');
   let started=false;
-  const go=async()=>{if(started)return;started=true;const ok=await askMotion();if(!ok){$('padSt').textContent='⚠️ 기울기 센서를 쓸 수 없어요 (설정에서 동작 및 방향 허용)';return}
+  const go=async()=>{if(started)return;started=true;goFull();Sfx.init();const ok=await askMotion();if(!ok){$('padSt').textContent='⚠️ 기울기 센서를 쓸 수 없어요 (설정에서 동작 및 방향 허용)';return}
     $('padSt').textContent='PC에 연결 중…';peer=new Peer(POPT);peer.on('open',()=>{conn=peer.connect('binder-skypilot-'+joinCode,{reliable:false});
-      conn.on('open',()=>{$('padSt').style.display='none';conn.on('data',d=>{if(d.t==='tm')Object.assign(TM,d,{at:performance.now()});else if(d.t==='ring'){TM.ringAt=performance.now();try{navigator.vibrate(40)}catch(_){}}else if(d.t==='crash'){TM.crashAt=performance.now()}});try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}
+      conn.on('open',()=>{$('padSt').style.display='none';conn.on('data',d=>{if(d.t==='tm')Object.assign(TM,d,{at:performance.now()});else if(d.t==='ring'){TM.ringAt=performance.now();Sfx.ring();try{navigator.vibrate(40)}catch(_){}}else if(d.t==='crash'){TM.crashAt=performance.now();Sfx.caution()}else if(d.t==='air'){Sfx.gear()}});try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}
         setInterval(()=>{conn.open&&conn.send({t:'in',x:tilt.x,y:tilt.y,b:input.boost})},33)});
       conn.on('close',()=>{$('padSt').style.display='block';$('padSt').textContent='연결이 끊겼어요. PC의 QR을 다시 찍어주세요'})});
     peer.on('error',()=>$('padSt').textContent='⚠️ 연결 실패 · PC 화면의 QR을 다시 찍어주세요')};
-  $('padSt').innerHTML='<button class="btn" id="padGo">✈️ 조종 시작</button>';$('padGo').onclick=go;
-  const bst=$('boost');const on=v=>e=>{e.preventDefault();input.boost=v;bst.classList.toggle('on',v);try{v&&navigator.vibrate(15)}catch(_){}};bst.addEventListener('touchstart',on(true));bst.addEventListener('touchend',on(false));bst.addEventListener('mousedown',on(true));bst.addEventListener('mouseup',on(false));
-  $('recal').onclick=()=>{cal=lastOri?{...lastOri}:null};
+  $('padSt').innerHTML='<button class="btn" id="padGo">✈️ 조종 시작</button><div style="font-size:13px;opacity:.8;margin-top:10px">📱 폰을 <b>가로로 돌리면</b> 전체화면 조종석이 돼요</div>';$('padGo').onclick=go;
+  const bst=$('boost');const on=v=>e=>{e.preventDefault();input.boost=v;bst.classList.toggle('on',v);if(v)Sfx.whoosh();try{v&&navigator.vibrate(15)}catch(_){}};bst.addEventListener('touchstart',on(true));bst.addEventListener('touchend',on(false));bst.addEventListener('mousedown',on(true));bst.addEventListener('mouseup',on(false));
+  $('recal').onclick=()=>{cal=lastOri?{...lastOri}:null;try{navigator.vibrate(20)}catch(_){}};
+  // 가로로 돌리면 다음 터치 때 전체화면
+  const reFull=()=>{if(matchMedia('(orientation:landscape)').matches&&!document.fullscreenElement)goFull()};addEventListener('touchend',reFull,{passive:true});
+  addEventListener('orientationchange',()=>{cal=null});
   (function ui(){drawHud();requestAnimationFrame(ui)})();
 }
+
+/* ───────── 효과음 (Web Audio로 실시간 생성) ───────── */
+const Sfx=(()=>{let ac=null,master,eng=null,noiseBuf;
+  function init(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination);
+      noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    if(ac.state!=='running')ac.resume()}catch(e){}}
+  function noise(){const n=ac.createBufferSource();n.buffer=noiseBuf;n.loop=true;return n}
+  function tone(f,dur,type='sine',vol=.25,when=0,f2){if(!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05)}
+  function sweep(f1,f2,dur,vol,type='bandpass',q=1.2){if(!ac)return;const t=ac.currentTime,n=noise(),f=ac.createBiquadFilter(),g=ac.createGain();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(f);f.connect(g);g.connect(master);n.start(t);n.stop(t+dur+.05)}
+  function engine(speed,boost,on){if(!ac)return;const t=ac.currentTime;
+    if(on&&!eng){const o=ac.createOscillator(),o2=ac.createOscillator(),og=ac.createGain(),n=noise(),nf=ac.createBiquadFilter(),ng=ac.createGain(),lp=ac.createBiquadFilter(),out=ac.createGain();
+      o.type='sawtooth';o2.type='square';og.gain.value=.18;nf.type='bandpass';nf.Q.value=.8;ng.gain.value=.1;lp.type='lowpass';lp.frequency.value=500;out.gain.value=0;
+      o.connect(og);o2.connect(og);og.connect(lp);n.connect(nf);nf.connect(ng);ng.connect(lp);lp.connect(out);out.connect(master);o.start();o2.start();n.start();eng={o,o2,nf,ng,lp,out}}
+    if(!eng)return;const f=38+speed*1.5;eng.o.frequency.setTargetAtTime(f,t,.12);eng.o2.frequency.setTargetAtTime(f*.5,t,.12);eng.lp.frequency.setTargetAtTime(380+speed*12+(boost?1400:0),t,.12);
+    eng.nf.frequency.setTargetAtTime(500+speed*18,t,.12);eng.ng.gain.setTargetAtTime(boost?.32:.1,t,.12);eng.out.gain.setTargetAtTime(on?.3:0,t,.2)}
+  return{init,engine,
+    ring(){[1046,1318,1568,2093].forEach((f,i)=>tone(f,.22,'triangle',.2,i*.06))},
+    boom(){if(!ac)return;sweep(2600,90,1.6,1.0,'lowpass',.7);sweep(5000,1500,.35,.5,'highpass',.5);for(let i=0;i<7;i++)setTimeout(()=>sweep(3000,800,.12,.35,'bandpass',2),120+i*90+Math.random()*60)},
+    gear(){tone(420,.07,'square',.1);tone(260,.1,'square',.1,.1);sweep(1800,600,.25,.15)},
+    whoosh(){sweep(300,2600,.55,.4,'bandpass',1.4)},
+    warn(){tone(900,.12,'square',.14);tone(900,.12,'square',.14,.17)},
+    click(){tone(1500,.03,'square',.08)},
+    caution(){[0,.3,.6].forEach(w=>tone(620,.22,'sawtooth',.16,w,560))},
+    get ready(){return!!ac&&ac.state==='running'}}})();
+addEventListener('pointerdown',()=>Sfx.init());addEventListener('keydown',()=>Sfx.init());
 
 /* ───────── 폰 조종석 HUD ───────── */
 const TM={spd:0,alt:0,hdg:0,sc:0,ph:'takeoff',st:'menu',ringAt:-1e9,crashAt:-1e9};let hroll=0,hpitch=0;
@@ -164,7 +212,7 @@ function drawHud(){const c=$('hudc');if(!c)return;const dpr=Math.min(devicePixel
   const set=(id,cls)=>{const e=$(id);if(e&&e.className!=='lt '+cls)e.className='lt '+cls};
   set('ltGear',TM.ph==='takeoff'?'g':'');set('ltBoost',input.boost?'y':'');
   set('ltPull',TM.st==='fly'&&TM.ph==='air'&&TM.alt<14?'r':'');set('ltMc',TM.st==='crash'||now-TM.crashAt<3000?'r':'');
-  if(TM.st==='fly'&&TM.ph==='air'&&TM.alt<14&&now-(TM.vibAt||0)>600){TM.vibAt=now;try{navigator.vibrate(30)}catch(_){}}
+  if(TM.st==='fly'&&TM.ph==='air'&&TM.alt<14&&now-(TM.vibAt||0)>600){TM.vibAt=now;Sfx.warn();try{navigator.vibrate(30)}catch(_){}}
   if(now-TM.crashAt<900){g.fillStyle='rgba(255,60,40,'+(0.45*(1-(now-TM.crashAt)/900))+')';g.fillRect(0,0,W,H)}
 }
 
@@ -291,11 +339,11 @@ function reset(){P.pos.set(RWX,GROUND_Y,RWZ0-25);plane.visible=true;boom.clear()
   rings.forEach(placeRing);clouds.forEach(c=>c.position.set(P.pos.x+(Math.random()-.5)*900,110+Math.random()*60,P.pos.z+(Math.random()-.5)*900))}
 function begin(){$('start').classList.add('hide');$('crash').classList.add('hide');reset();state='fly';t0=performance.now()}
 function restart(){begin()}
-function crash(why){if(state!=='fly')return;state='crash';explode(P.pos);plane.visible=false;const total=score+Math.floor(dist/10);
+function crash(why){if(state!=='fly')return;state='crash';Sfx.boom();explode(P.pos);plane.visible=false;const total=score+Math.floor(dist/10);
   if(total>best){best=total;try{localStorage.setItem('skypilot_best',best)}catch(e){}}$('best').textContent=best;
   $('crashWhy').textContent=why;$('crashSc').textContent=total+'점';$('crashBest').textContent='최고 기록 '+best+'점 · 날아간 거리 '+Math.floor(dist)+'m';
   setTimeout(()=>{if(state==='crash')$('crash').classList.remove('hide')},1900);try{conn&&conn.open&&conn.send({t:'crash'})}catch(e){}}
-$('again').onclick=restart;$('goKey').onclick=()=>{input.src='key';begin()};
+$('again').onclick=restart;$('goKey').onclick=()=>{Sfx.init();input.src='key';begin()};
 $('goSolo').onclick=async()=>{const ok=await askMotion();input.src=ok?'solo':'key';begin()};
 
 reset();
@@ -309,12 +357,12 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
     if(input.src==='phone'){ix=input.x;iy=input.y;boost=input.boost}
     else if(input.src==='solo'){ix=tilt.x;iy=tilt.y;boost=false}
     ix+=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);iy+=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);boost=boost||keys.Space;
-    ix=Math.max(-1,Math.min(1,ix));iy=Math.max(-1,Math.min(1,iy));
+    ix=Math.max(-1,Math.min(1,ix));iy=Math.max(-1,Math.min(1,iy));if(boost&&!wasBoost)Sfx.whoosh();wasBoost=boost;
     if(P.ph==='takeoff'){// 활주로 달리기 → 자동 이륙
       P.speed=Math.min(60,P.speed+(boost?22:15)*dt);P.yaw+=-ix*0.25*dt;P.roll+=(0-P.roll)*dt*5;
       if(P.speed<36){P.pitch+=(0-P.pitch)*dt*5;P.pos.y=GROUND_Y}else{P.pitch+=(0.24-P.pitch)*dt*2.2}
       if(P.pos.y>12)plane.userData.gear.scale.y=Math.max(0.01,plane.userData.gear.scale.y-dt*1.5);
-      if(P.pos.y>34){P.ph='air';plane.userData.gear.visible=false;t0=now;try{conn&&conn.open&&conn.send({t:'air'})}catch(e){}}
+      if(P.pos.y>34){P.ph='air';Sfx.gear();plane.userData.gear.visible=false;t0=now;try{conn&&conn.open&&conn.send({t:'air'})}catch(e){}}
     }else{
     P.roll+=(-ix*0.9-P.roll)*Math.min(1,dt*5);P.yaw+=-ix*1.35*dt;
     // 앞으로 기울이면(=iy 음수) 하강
@@ -325,11 +373,13 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
     if(P.pos.y>150)P.pos.y=150;
     if(P.ph==='air'&&P.pos.y<1.5)crash('땅에 부딪혔어요');else if(hitBuilding(P.pos,1.6))crash('빌딩에 부딪혔어요');
     for(const r of rings){if(!r.visible){placeRing(r);continue}r.rotation.z+=dt;
-      const d=r.position.distanceTo(P.pos);if(d<7.2){score+=100;r.visible=false;try{navigator.vibrate&&navigator.vibrate(40);conn&&conn.open&&conn.send({t:'ring'})}catch(e){}flash=1}
+      const d=r.position.distanceTo(P.pos);if(d<7.2){score+=100;r.visible=false;Sfx.ring();try{navigator.vibrate&&navigator.vibrate(40);conn&&conn.open&&conn.send({t:'ring'})}catch(e){}flash=1}
       else{const rel=tmp.copy(r.position).sub(P.pos);const ahead=-Math.sin(P.yaw)*rel.x-Math.cos(P.yaw)*rel.z;if(ahead<-40||d>700)placeRing(r)}}
-    rebuildCity(P.pos.x,P.pos.z);
+    rebuildCity(P.pos.x,P.pos.z);Sfx.engine(P.speed,boost,true);
     $('sc').textContent=score+Math.floor(dist/10);$('dist').textContent=Math.floor(dist);$('tko').style.display=P.ph==='takeoff'?'block':'none';
   } else if(state==='menu'){rebuildCity(P.pos.x,P.pos.z)}
+  if(state!=='fly')Sfx.engine(0,false,false);
+  if(!joinCode){const sn=$('snd');if(sn)sn.style.display=(state==='fly'&&!Sfx.ready)?'block':'none'}
   // 비행기 자세
   plane.position.copy(P.pos);plane.rotation.set(0,0,0);plane.rotateY(P.yaw);plane.rotateX(P.pitch);plane.rotateZ(P.roll);
   plane.userData.prop.rotation.z+=dt*40;
@@ -340,7 +390,7 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
   updBoom(dt);cam.position.copy(camPos);if(boom.shake>0)cam.position.add(tmp.set((Math.random()-.5),(Math.random()-.5),(Math.random()-.5)).multiplyScalar(boom.shake*2.5));cam.lookAt(look);cam.rotation.z+=P.roll*0.25*(state==='fly'?1:0);
   if(flash>0){flash-=dt*3;scene.background=SKY.clone().lerp(new THREE.Color(0xffd27a),Math.min(1,Math.max(0,flash)))}else scene.background=SKY;
   R.render(scene,cam);requestAnimationFrame(loop)}
-let flash=0;requestAnimationFrame(loop);
+let flash=0,wasBoost=false;requestAnimationFrame(loop);
 setInterval(()=>{try{if(conn&&conn.open&&!joinCode)conn.send({t:'tm',spd:P.speed,alt:P.pos.y,hdg:P.yaw,sc:score+Math.floor(dist/10),ph:P.ph,st:state})}catch(e){}},100);
 window.__sky={begin,P,input,state:()=>state,CODE};
 </script>
