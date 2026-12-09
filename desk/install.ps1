@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $name = "$([regex]::Unescape('\ud0c0\uc790\uce58\ub294')) $([regex]::Unescape('\uce5c\uad6c\ub4e4'))"
-$dir  = Join-Path $env:LOCALAPPDATA 'Programs\TypingFriends'
+$dir  = Join-Path $env:LOCALAPPDATA 'TypingFriends'
 $exe  = Join-Path $dir 'TypingFriends.exe'
 $url  = 'https://binder-games.vercel.app/desk/TypingFriends.exe'
 
