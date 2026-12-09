@@ -19,7 +19,9 @@ codesign --force --deep --options runtime --timestamp --keychain "$KC" -s "$ID" 
 codesign --verify --strict --verbose=2 "$APP"
 echo "$ASC_KEY" | base64 -d > build/AuthKey.p8
 ditto -c -k --keepParent "$APP" build/notarize.zip
-xcrun notarytool submit build/notarize.zip --key build/AuthKey.p8 --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER" --wait --timeout 20m | tee build/notary.txt
+cp build/notarize.zip "$OUT/SignalWidget-mac.zip"   # 공증 전이라도 서명된 버전을 먼저 올림
+(cd .. && git add signal-widget/mac && git -c user.name=lee3432432 -c user.email=lee3432432@users.noreply.github.com commit -qm "맥 위젯 서명 빌드(공증 대기)" && git pull -q --rebase origin main && git push -q origin main) || true
+xcrun notarytool submit build/notarize.zip --key build/AuthKey.p8 --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER" --wait --timeout 3h | tee build/notary.txt
 grep -q "status: Accepted" build/notary.txt || { ID2=$(grep -m1 '  id:' build/notary.txt | awk '{print $2}'); xcrun notarytool log "$ID2" --key build/AuthKey.p8 --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER" || true; exit 1; }
 xcrun stapler staple "$APP"
 spctl -a -vvv -t exec "$APP" || true
