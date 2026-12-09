@@ -1,0 +1,23 @@
+name: mac-widget
+on:
+  push:
+    branches: [main]
+    paths: ['mac-widget/**', '.github/workflows/mac-widget.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: ./mac-widget/build.sh || true
+      - name: Commit result
+        run: |
+          git config user.name "lee3432432"
+          git config user.email "lee3432432@users.noreply.github.com"
+          git add signal-widget/mac
+          git commit -m "맥 위젯 빌드 결과" || exit 0
+          git pull --rebase origin main
+          git push origin main
