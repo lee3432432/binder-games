@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>시그널 실검 위젯 · 바탕화면에서 실검 보기</title>
-<meta name="description" content="PC 바탕화면 오른쪽 아래에 시그널 실시간 검색어 TOP 10을 띄워주는 윈도우 프로그램.">
+<meta name="description" content="PC·맥 바탕화면에 시그널 실시간 검색어 TOP 10을 띄워주는 프로그램.">
 <meta property="og:title" content="시그널 실검 위젯 · 바탕화면에서 실검 보기"><meta property="og:image" content="preview.png">
 <link rel="icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@ h2.s{font-size:22px;font-weight:900;margin:36px 0 12px}
 .f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .f b{display:block;font-size:24px;margin-bottom:6px}.f h3{font-size:15px;font-weight:900;margin-bottom:4px}.f p{font-size:13px;color:var(--sub);line-height:1.6}
 .os{display:flex;gap:6px;margin-bottom:12px}
-.os span{font-size:13px;font-weight:900;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--sub)}
+.os span{cursor:pointer;font-size:13px;font-weight:900;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--sub)}
 .os span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .dlcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .dlcard img{width:64px;height:64px}
@@ -85,7 +85,8 @@ footer{margin-top:40px;text-align:center;color:var(--sub);font-size:12px}
 </div>
 
 <h2 class="s">받기</h2>
-<div class="os"><span class="on">Windows</span><span>macOS · 준비 중</span></div>
+<div class="os"><span class="on" data-os="win">Windows</span><span data-os="mac">macOS</span></div>
+<div class="pane" id="pane-win">
 <div class="dlcard">
   <img src="logo.png" alt="">
   <div class="t"><b>시그널 실검 위젯</b><small>v1.4 · 0.3MB · 윈도우 10 / 11 · 무료<br>설치하면 PC를 켤 때마다 자동으로 떠요</small></div>
@@ -124,12 +125,33 @@ footer{margin-top:40px;text-align:center;color:var(--sub);font-size:12px}
     <p class="note">PowerShell은 윈도우에 기본으로 들어 있는 명령어 창이에요. 설치가 끝나면 창을 닫아도 돼요.</p>
   </div>
 </details>
+</div>
+
+<div class="pane" id="pane-mac" hidden>
+<div class="dlcard">
+  <img src="logo.png" alt="">
+  <div class="t"><b>시그널 실검 위젯 for Mac</b><small>v1.0 · 맥OS 12 이상 · 애플 실리콘·인텔 모두 · 무료<br>바탕화면과 메뉴바에서 실검을 볼 수 있어요</small></div>
+  <a class="dl" href="mac/SignalWidget-mac.zip" download>⬇ 맥에서 받기</a>
+</div>
+<h2 class="s">설치하는 법</h2>
+<ol class="steps">
+  <li><b>가장 쉬운 방법: 터미널에 한 줄 붙여넣기.</b> 경고창 없이 받기·설치·실행까지 한 번에 끝나요.
+    <div class="cmd"><code id="maccmd">curl -fsSL https://binder-games.vercel.app/signal-widget/mac/install.sh | bash</code><button type="button" data-copy="maccmd">복사</button></div>
+    <small>터미널은 <span class="key">⌘</span> + <span class="key">Space</span> 를 누르고 '터미널'을 검색하면 열려요. 붙여넣기는 <span class="key">⌘</span> + <span class="key">V</span>, 그다음 <span class="key">return</span>.</small>
+  </li>
+  <li><b>파일로 받았다면</b> 압축을 풀고 <b>SignalWidget</b> 앱을 '응용 프로그램' 폴더로 옮긴 뒤 열어요.
+    <div class="warn">처음 열 때 <b>"확인되지 않은 개발자"</b> 창이 뜨면, <b>시스템 설정 → 개인정보 보호 및 보안</b> 맨 아래에서 <b>'그래도 열기'</b>를 눌러주세요. 위의 터미널 방법으로 설치하면 이 창이 뜨지 않아요.</div>
+  </li>
+  <li><b>바탕화면 오른쪽 아래와 메뉴바</b>에 시그널 실검이 나타나요. 마우스를 올리면 TOP 10이 펼쳐지고, 메뉴바 아이콘이나 펼친 목록의 ⚙ 버튼에서 설정을 열어요.</li>
+  <li><b>지우고 싶을 땐</b> 메뉴바 아이콘 → 종료한 뒤, 응용 프로그램 폴더에서 SignalWidget을 휴지통으로 옮겨요.</li>
+</ol>
+</div>
 
 <h2 class="s">자주 묻는 질문</h2>
 <details><summary>컴퓨터가 느려지지 않나요?</summary><div class="in">5분에 한 번 실검 목록만 받아와요. 용량도 0.2MB라 컴퓨터에 거의 부담이 없어요.</div></details>
 <details><summary>내 정보를 가져가나요?</summary><div class="in">아니요. 실검 목록을 받아오기만 하고, 내가 쓰는 프로그램이나 키보드 입력은 전혀 보지 않아요.</div></details>
 <details><summary>업데이트는 어떻게 하나요?</summary><div class="in">새 버전이 나오면 위젯이 알아서 받아서 바꿔요. 다시 설치할 필요 없어요.</div></details>
-<details><summary>창을 열면 안 보여요</summary><div class="in">일할 때 방해되지 않게 바탕화면에서만 보이도록 만들었어요. <span class="key">⊞ 윈도우</span> + <span class="key">D</span> 를 누르면 바탕화면과 함께 바로 볼 수 있어요.</div></details>
+<details><summary>창을 열면 안 보여요</summary><div class="in">일할 때 방해되지 않게 바탕화면에서만 보이도록 만들었어요. 윈도우는 <span class="key">⊞ 윈도우</span> + <span class="key">D</span>, 맥은 트랙패드를 엄지와 세 손가락으로 펼치면(데스크탑 보기) 바로 볼 수 있어요.</div></details>
 
 <div class="app"><p><b>📱 폰에서도 실검을 보세요</b><br>시그널 앱을 깔면 폰 홈 화면 위젯으로 실검을 볼 수 있어요.</p><a href="https://app.signal.bz/link" target="_blank" rel="noopener">앱 받기 →</a></div>
 
@@ -140,6 +162,10 @@ document.getElementById('copy').onclick=function(){const t=document.getElementBy
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fallback)}else fallback();
 function fallback(){const r=document.createRange();r.selectNodeContents(document.getElementById('cmdtxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');done()}catch(e){}}};
 if(location.hash==='#ps')document.getElementById('ps').open=true;
+function showOs(o){document.querySelectorAll('.os span').forEach(e=>e.classList.toggle('on',e.dataset.os===o));document.getElementById('pane-win').hidden=o!=='win';document.getElementById('pane-mac').hidden=o!=='mac'}
+document.querySelectorAll('.os span').forEach(e=>e.onclick=()=>showOs(e.dataset.os));
+if(location.hash==='#mac'||/Mac/.test(navigator.platform||navigator.userAgent))showOs('mac');
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=function(){const t=document.getElementById(b.dataset.copy).textContent;const done=()=>{b.textContent='복사됨 ✓';setTimeout(()=>b.textContent='복사',1500)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>{});});
 </script>
 </body>
 </html>
