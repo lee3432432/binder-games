@@ -61,7 +61,7 @@ h1 em{font-style:normal;color:var(--green)}
 .desk .bar i.g{background:var(--green)}
 .desk .icons{position:absolute;left:20px;top:20px;display:grid;gap:16px}
 .desk .icons i{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.75);box-shadow:0 1px 2px rgba(0,0,0,.06)}
-.w-card{position:absolute;right:50%;transform:translateX(50%);bottom:52px;width:min(300px,58%);background:#fff;border-radius:16px;border:1px solid rgba(0,0,0,.06);box-shadow:0 18px 40px -12px rgba(16,24,40,.25),0 2px 6px rgba(16,24,40,.06);padding:12px 8px 6px;font-size:12.5px}
+.w-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,58%);background:#fff;border-radius:16px;border:1px solid rgba(0,0,0,.06);box-shadow:0 18px 40px -12px rgba(16,24,40,.25),0 2px 6px rgba(16,24,40,.06);padding:12px 8px 6px;font-size:12.5px}
 .w-head{display:flex;align-items:center;padding:2px 8px 10px;border-bottom:1px solid var(--line2);margin:0 4px 4px}
 .w-head b{font-size:14px;font-weight:800;letter-spacing:-.03em;display:block}
 .w-head small{color:var(--sub);font-size:11px}
@@ -220,7 +220,6 @@ footer a:hover{color:var(--ink)}
     </div>
 
     <div class="desk" aria-label="바탕화면에 떠 있는 시그널 실검 위젯 예시">
-      <div class="icons"><i></i><i></i><i></i></div>
       <div class="w-card">
         <div class="w-head">
           <div><b>실시간 검색어</b><small id="when"></small></div>
@@ -230,7 +229,6 @@ footer a:hover{color:var(--ink)}
         </div>
         <div id="rows"></div>
       </div>
-      <div class="bar"><i></i><i class="g"></i><i></i><i></i></div>
     </div>
   </div>
 </div>
