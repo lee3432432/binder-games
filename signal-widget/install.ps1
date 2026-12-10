@@ -1,11 +1,11 @@
 # Signal widget installer
-# Usage (PowerShell):  irm https://binder-games.vercel.app/signal-widget/install.ps1 | iex
+# Usage (PowerShell):  irm https://widget.signal.bz/install.ps1 | iex
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $name = "$([regex]::Unescape('\uc2dc\uadf8\ub110')) $([regex]::Unescape('\uc2e4\uac80'))"
 $dir  = Join-Path $env:LOCALAPPDATA 'SignalWidget'
 $exe  = Join-Path $dir 'SignalWidget.exe'
-$url  = 'https://binder-games.vercel.app/signal-widget/SignalWidget.exe'
+$url  = 'https://widget.signal.bz/SignalWidget.exe'
 
 Write-Host "$name $([regex]::Unescape('\uc704\uc82f')) $([regex]::Unescape('\uc124\uce58')) $([regex]::Unescape('\uc911'))..." -ForegroundColor Green
 Get-Process SignalWidget -ErrorAction SilentlyContinue | Stop-Process -Force

@@ -48,11 +48,72 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "/(install.ps1|version.txt)",
+      "has": [
+        {
+          "type": "host",
+          "value": "widget.signal.bz"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     }
   ],
   "functions": {
     "api/desk-face.js": {
       "maxDuration": 60
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "widget.signal.bz"
+        }
+      ],
+      "destination": "/signal-widget/index.html"
+    },
+    {
+      "source": "/mac",
+      "has": [
+        {
+          "type": "host",
+          "value": "widget.signal.bz"
+        }
+      ],
+      "destination": "/signal-widget/mac/install.sh"
+    },
+    {
+      "source": "/mac/",
+      "has": [
+        {
+          "type": "host",
+          "value": "widget.signal.bz"
+        }
+      ],
+      "destination": "/signal-widget/mac/install.sh"
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "widget.signal.bz"
+        }
+      ],
+      "destination": "/signal-widget/:path*"
+    }
+  ]
 }

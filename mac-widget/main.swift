@@ -5,7 +5,7 @@ import ServiceManagement
 
 let VERSION = 1
 let API = "https://app.signal.bz"
-let SITE = "https://binder-games.vercel.app/signal-widget/"
+let SITE = "https://widget.signal.bz/"
 let GREEN = NSColor(srgbRed: 22/255, green: 163/255, blue: 74/255, alpha: 1)
 
 // MARK: - 설정

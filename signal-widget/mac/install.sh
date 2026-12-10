@@ -1,6 +1,6 @@
 #!/bin/bash
 # 시그널 실검 위젯 (맥) 설치
-# 사용법: 터미널에서  curl -fsSL https://binder-games.vercel.app/signal-widget/mac/install.sh | bash
+# 사용법: 터미널에서  curl -fsSL https://widget.signal.bz/mac | bash
 set -e
 APPDIR="$HOME/Applications"
 APP="$APPDIR/SignalWidget.app"
@@ -8,7 +8,7 @@ ZIP="$(mktemp -d)/SignalWidget-mac.zip"
 echo "시그널 실검 위젯 설치 중..."
 pkill -x SignalWidget 2>/dev/null || true
 mkdir -p "$APPDIR"
-curl -fsSL "https://binder-games.vercel.app/signal-widget/mac/SignalWidget-mac.zip?t=$(date +%s)" -o "$ZIP"
+curl -fsSL "https://widget.signal.bz/mac/SignalWidget-mac.zip?t=$(date +%s)" -o "$ZIP"
 rm -rf "$APP"
 ditto -xk "$ZIP" "$APPDIR"
 xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true

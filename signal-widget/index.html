@@ -89,7 +89,7 @@ footer{margin-top:40px;text-align:center;color:var(--sub);font-size:12px}
 <div class="pane" id="pane-win">
 <div class="dlcard">
   <img src="logo.png" alt="">
-  <div class="t"><b>시그널 실검 위젯</b><small>v1.5 · 0.3MB · 윈도우 10 / 11 · 무료<br>설치하면 PC를 켤 때마다 자동으로 떠요</small></div>
+  <div class="t"><b>시그널 실검 위젯</b><small>v1.6 · 0.3MB · 윈도우 10 / 11 · 무료<br>설치하면 PC를 켤 때마다 자동으로 떠요</small></div>
   <a class="dl" href="SignalWidget-Setup.exe" download>⬇ 윈도우에서 받기</a>
 </div>
 
@@ -121,7 +121,7 @@ footer{margin-top:40px;text-align:center;color:var(--sub);font-size:12px}
       <li>뜬 창에 <b>powershell</b> 이라고 치고 <span class="key">Enter</span> 를 눌러요.</li>
       <li>아래 명령어를 복사해서 파란 창에 <b>오른쪽 클릭</b>으로 붙여넣고 <span class="key">Enter</span> 를 눌러요.</li>
     </ol>
-    <div class="cmd"><code id="cmdtxt">irm https://binder-games.vercel.app/signal-widget/install.ps1 | iex</code><button type="button" id="copy">복사</button></div>
+    <div class="cmd"><code id="cmdtxt">irm widget.signal.bz/install.ps1 | iex</code><button type="button" id="copy">복사</button></div>
     <p class="note">PowerShell은 윈도우에 기본으로 들어 있는 명령어 창이에요. 설치가 끝나면 창을 닫아도 돼요.</p>
   </div>
 </details>
@@ -136,7 +136,7 @@ footer{margin-top:40px;text-align:center;color:var(--sub);font-size:12px}
 <h2 class="s">설치하는 법</h2>
 <ol class="steps">
   <li><b>가장 쉬운 방법: 터미널에 한 줄 붙여넣기.</b> 경고창 없이 받기·설치·실행까지 한 번에 끝나요.
-    <div class="cmd"><code id="maccmd">curl -fsSL https://binder-games.vercel.app/signal-widget/mac/install.sh | bash</code><button type="button" data-copy="maccmd">복사</button></div>
+    <div class="cmd"><code id="maccmd">curl -fsSL widget.signal.bz/mac | bash</code><button type="button" data-copy="maccmd">복사</button></div>
     <small>터미널은 <span class="key">⌘</span> + <span class="key">Space</span> 를 누르고 '터미널'을 검색하면 열려요. 붙여넣기는 <span class="key">⌘</span> + <span class="key">V</span>, 그다음 <span class="key">return</span>.</small>
   </li>
   <li><b>파일로 받았다면</b> 압축을 풀고 <b>SignalWidget</b> 앱을 '응용 프로그램' 폴더로 옮긴 뒤 열어요.
