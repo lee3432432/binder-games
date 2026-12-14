@@ -290,6 +290,25 @@ function makePlane(){const g=new THREE.Group();const W=new THREE.MeshLambertMate
   for(const [x,z] of [[0,-2.6],[-1.8,0.2],[1.8,0.2]]){const leg=new THREE.Mesh(new THREE.BoxGeometry(0.2,1.0,0.2),D);leg.position.set(x,-1.1,z);gear.add(leg);const w=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,0.35,12),GM);w.rotation.z=Math.PI/2;w.position.set(x,-1.65,z);gear.add(w)}
   g.add(gear);g.userData.gear=gear;return g}
 const plane=makePlane();scene.add(plane);
+// 부스터 불꽃: 꼬리 뒤 원뿔 2겹 + 흩날리는 불티
+const flame=new THREE.Group();flame.position.set(0,0,3.3);plane.add(flame);
+const FM=(c,o,add)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:false,fog:false});
+const fOut=new THREE.Mesh(new THREE.ConeGeometry(0.55,4.6,16,1,true),FM(0xff5a12,.6));fOut.rotation.x=Math.PI/2;fOut.position.z=2.1;flame.add(fOut);
+const fMid=new THREE.Mesh(new THREE.ConeGeometry(0.4,3.2,16,1,true),FM(0xffb020,.75));fMid.rotation.x=Math.PI/2;fMid.position.z=1.5;flame.add(fMid);
+const fIn=new THREE.Mesh(new THREE.ConeGeometry(0.28,1.8,12),FM(0xfff6c8,1,1));fIn.rotation.x=Math.PI/2;fIn.position.z=0.9;flame.add(fIn);
+const fGlow=new THREE.Mesh(new THREE.SphereGeometry(0.55,12,10),FM(0xffe9a8,.9,1));flame.add(fGlow);
+flame.scale.setScalar(0.001);flame.visible=false;
+const sparkGeo=new THREE.SphereGeometry(0.22,6,5),sparks=[];
+for(let i=0;i<40;i++){const m=new THREE.Mesh(sparkGeo,FM([0xffd23a,0xff9a1a,0xff5a12][i%3],1));m.visible=false;m.userData={life:0,v:new THREE.Vector3()};scene.add(m);sparks.push(m)}
+let flameAmt=0,sparkT=0,boostNow=false;const fTmp=new THREE.Vector3();
+function updFlame(dt){const tgt=boostNow&&state==='fly'&&plane.visible?1:0;flameAmt+=(tgt-flameAmt)*Math.min(1,dt*(tgt?10:6));
+  flame.visible=flameAmt>0.02;if(flame.visible){const fl=0.85+Math.random()*0.3;flame.scale.set(flameAmt*(1.25+Math.random()*0.2),flameAmt*(1.25+Math.random()*0.2),flameAmt*fl*1.7);fIn.material.opacity=0.8+Math.random()*0.2}
+  if(flameAmt>0.5){sparkT-=dt;while(sparkT<0){sparkT+=0.018;const m=sparks.find(q=>!q.visible);if(!m)break;
+    m.position.copy(flame.getWorldPosition(fTmp)).add(new THREE.Vector3((Math.random()-.5)*.6,(Math.random()-.5)*.6,(Math.random()-.5)*.6));
+    const back=new THREE.Vector3(0,0,1).applyQuaternion(plane.quaternion);m.userData.v.copy(back).multiplyScalar(8+Math.random()*10).add(new THREE.Vector3((Math.random()-.5)*3,(Math.random()-.5)*3+1,(Math.random()-.5)*3));
+    m.userData.life=0.22+Math.random()*0.2;m.userData.max=m.userData.life;m.visible=true}}
+  for(const m of sparks){if(!m.visible)continue;const u=m.userData;u.life-=dt;if(u.life<=0){m.visible=false;continue}
+    m.position.addScaledVector(u.v,dt);const k=u.life/u.max;m.scale.setScalar(0.2+k*1.2);m.material.opacity=Math.min(1,k*2)}}
 
 // 링
 const ringGeo=new THREE.TorusGeometry(7,0.9,10,36);const ringMat=new THREE.MeshLambertMaterial({color:0xffc425,emissive:0x664400});
@@ -357,7 +376,7 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
     if(input.src==='phone'){ix=input.x;iy=input.y;boost=input.boost}
     else if(input.src==='solo'){ix=tilt.x;iy=tilt.y;boost=false}
     ix+=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);iy+=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);boost=boost||keys.Space;
-    ix=Math.max(-1,Math.min(1,ix));iy=Math.max(-1,Math.min(1,iy));if(boost&&!wasBoost)Sfx.whoosh();wasBoost=boost;
+    ix=Math.max(-1,Math.min(1,ix));iy=Math.max(-1,Math.min(1,iy));boostNow=boost;if(boost&&!wasBoost)Sfx.whoosh();wasBoost=boost;
     if(P.ph==='takeoff'){// 활주로 달리기 → 자동 이륙
       P.speed=Math.min(60,P.speed+(boost?22:15)*dt);P.yaw+=-ix*0.25*dt;P.roll+=(0-P.roll)*dt*5;
       if(P.speed<36){P.pitch+=(0-P.pitch)*dt*5;P.pos.y=GROUND_Y}else{P.pitch+=(0.24-P.pitch)*dt*2.2}
@@ -382,7 +401,7 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
   if(!joinCode){const sn=$('snd');if(sn)sn.style.display=(state==='fly'&&!Sfx.ready)?'block':'none'}
   // 비행기 자세
   plane.position.copy(P.pos);plane.rotation.set(0,0,0);plane.rotateY(P.yaw);plane.rotateX(P.pitch);plane.rotateZ(P.roll);
-  plane.userData.prop.rotation.z+=dt*40;
+  plane.userData.prop.rotation.z+=dt*40;if(state!=='fly')boostNow=false;updFlame(dt);
   // 카메라: 뒤·위에서 따라감
   if(state!=='crash'){const ca=state==='menu'?P.yaw+now/5000:P.yaw;const back=new THREE.Vector3(Math.sin(ca)*18,6.5-P.pitch*6,Math.cos(ca)*18);camPos.lerp(tmp.copy(P.pos).add(back),Math.min(1,dt*4));
     look.lerp(tmp.set(P.pos.x-Math.sin(P.yaw)*20,P.pos.y+1+P.pitch*8,P.pos.z-Math.cos(P.yaw)*20),Math.min(1,dt*6))}
