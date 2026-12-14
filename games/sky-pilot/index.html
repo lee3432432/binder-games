@@ -157,17 +157,48 @@ const Sfx=(()=>{let ac=null,master,eng=null,noiseBuf;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05)}
   function sweep(f1,f2,dur,vol,type='bandpass',q=1.2){if(!ac)return;const t=ac.currentTime,n=noise(),f=ac.createBiquadFilter(),g=ac.createGain();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+dur);
     g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(f);f.connect(g);g.connect(master);n.start(t);n.stop(t+dur+.05)}
+  // 제트엔진 모델(Andy Farnell 'Designing Sound' 제트엔진 패치 참고): 터빈 휘슬(5개 배음) + 연소 배기 소음 + 저음 럼블 + 애프터버너 굉음·크래클
+  let brownBuf,crackBuf;
+  function bufs(){if(brownBuf)return;const L=ac.sampleRate*3;brownBuf=ac.createBuffer(1,L,ac.sampleRate);let d=brownBuf.getChannelData(0),last=0;for(let i=0;i<L;i++){last=(last+0.02*(Math.random()*2-1))/1.02;d[i]=last*3.5}
+    crackBuf=ac.createBuffer(1,L,ac.sampleRate);d=crackBuf.getChannelData(0);for(let i=0;i<L;i++){if(Math.random()<0.0009){const a=(0.4+Math.random()*0.6)*(Math.random()<.5?-1:1),n=40+Math.random()*260|0;for(let k=0;k<n&&i+k<L;k++)d[i+k]+=a*Math.exp(-k/(n*.25))*(Math.random()*2-1)}}}
+  function loopSrc(b){const n=ac.createBufferSource();n.buffer=b;n.loop=true;return n}
+  const BQ=(type,f,q)=>{const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;if(q!=null)b.Q.value=q;return b};
+  const GN=v=>{const g=ac.createGain();g.gain.value=v;return g};
   function engine(speed,boost,on){if(!ac)return;const t=ac.currentTime;
-    if(on&&!eng){const o=ac.createOscillator(),o2=ac.createOscillator(),og=ac.createGain(),n=noise(),nf=ac.createBiquadFilter(),ng=ac.createGain(),lp=ac.createBiquadFilter(),out=ac.createGain();
-      o.type='sawtooth';o2.type='square';og.gain.value=.18;nf.type='bandpass';nf.Q.value=.8;ng.gain.value=.1;lp.type='lowpass';lp.frequency.value=500;out.gain.value=0;
-      o.connect(og);o2.connect(og);og.connect(lp);n.connect(nf);nf.connect(ng);ng.connect(lp);lp.connect(out);out.connect(master);o.start();o2.start();n.start();eng={o,o2,nf,ng,lp,out}}
-    if(!eng)return;const f=38+speed*1.5;eng.o.frequency.setTargetAtTime(f,t,.12);eng.o2.frequency.setTargetAtTime(f*.5,t,.12);eng.lp.frequency.setTargetAtTime(380+speed*12+(boost?1400:0),t,.12);
-    eng.nf.frequency.setTargetAtTime(500+speed*18,t,.12);eng.ng.gain.setTargetAtTime(boost?.32:.1,t,.12);eng.out.gain.setTargetAtTime(on?.3:0,t,.2)}
+    if(on&&!eng){bufs();const out=GN(0),comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;out.connect(comp);comp.connect(master);
+      // 프로펠러/코어 톤
+      const o=ac.createOscillator(),o2=ac.createOscillator(),og=GN(.07),lp=BQ('lowpass',500,.7);o.type='sawtooth';o2.type='square';o.connect(og);o2.connect(og);og.connect(lp);lp.connect(out);
+      // 터빈 휘슬: 3097·4495·5588·7471·11000Hz 비율, 속도에 비례
+      const TW=[3097,4495,5588,7471,11000],TA=[.25,.25,1,.4,.4],tw=GN(0),whine=[];TW.forEach((f,k)=>{const s=ac.createOscillator();s.type='sine';s.frequency.value=f*.3;const g=GN(TA[k]*.2);s.connect(g);g.connect(tw);s.start();whine.push(s)});
+      const twl=BQ('lowpass',6000,.5);tw.connect(twl);twl.connect(out);
+      // 연소 배기: 화이트노이즈 밴드패스(속도² 따라 올라감)
+      const ex=noise(),exf=BQ('bandpass',600,.6),exh=BQ('highpass',120),exg=GN(.1);ex.connect(exf);exf.connect(exh);exh.connect(exg);exg.connect(out);
+      // 저음 럼블: 브라운노이즈 + 7Hz 떨림
+      const rb=loopSrc(brownBuf),rbf=BQ('lowpass',170,.9),rbg=GN(.35),lfo=ac.createOscillator(),lfg=GN(.12);lfo.frequency.value=7;lfo.connect(lfg);lfg.connect(rbg.gain);rb.connect(rbf);rbf.connect(rbg);rbg.connect(out);
+      // 애프터버너 굉음: 넓은 대역 노이즈(150~1100Hz) + 크래클(불규칙 탁탁 터지는 소리)
+      const ab=noise(),abl=BQ('lowpass',1100,.5),abh=BQ('highpass',150),abg=GN(0);ab.connect(abl);abl.connect(abh);abh.connect(abg);abg.connect(out);
+      const ab2=loopSrc(brownBuf),ab2f=BQ('lowpass',90,1.2),ab2g=GN(0);ab2.connect(ab2f);ab2f.connect(ab2g);ab2g.connect(out);
+      const cr=loopSrc(crackBuf),crf=BQ('bandpass',1800,.7),crg=GN(0);cr.connect(crf);crf.connect(crg);crg.connect(out);
+      [o,o2,ex,rb,lfo,ab,ab2,cr].forEach(n=>n.start());cr.playbackRate.value=1;
+      eng={o,o2,lp,tw,whine,exf,exg,rbf,rbg,abg,ab2g,crg,cr,out}}
+    if(!eng)return;const th=Math.min(1,speed/60),b=boost?1:0,k=boost?.06:.35;
+    const f=38+speed*1.5;eng.o.frequency.setTargetAtTime(f,t,.12);eng.o2.frequency.setTargetAtTime(f*.5,t,.12);eng.lp.frequency.setTargetAtTime(380+speed*10,t,.12);
+    eng.whine.forEach((s,i)=>s.frequency.setTargetAtTime([3097,4495,5588,7471,11000][i]*(.12+.28*th)*(1+b*.12),t,.25));
+    eng.tw.gain.setTargetAtTime(.012+.03*th+b*.02,t,.25);
+    eng.exf.frequency.setTargetAtTime(350+th*th*1800+b*900,t,.15);eng.exg.gain.setTargetAtTime(.06+.1*th+b*.08,t,.15);
+    eng.rbf.frequency.setTargetAtTime(150+b*110,t,.1);eng.rbg.gain.setTargetAtTime(.3+.2*th+b*.5,t,k);
+    eng.abg.gain.setTargetAtTime(b*.32,t,k);eng.ab2g.gain.setTargetAtTime(b*.9,t,k);eng.crg.gain.setTargetAtTime(b*.55,t,k);eng.cr.playbackRate.setTargetAtTime(.8+Math.random()*.5,t,.05);
+    eng.out.gain.setTargetAtTime(on?.32:0,t,.2)}
+  // 애프터버너 점화: 쿵 하는 저음 펀치 + 공기 빨려드는 소리
+  function ignite(){if(!ac)return;const t=ac.currentTime;bufs();
+    const n=loopSrc(brownBuf),f=BQ('lowpass',900,1.5),g=GN(0);f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(70,t+.7);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1.4,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.8);n.connect(f);f.connect(g);g.connect(master);n.start(t);n.stop(t+.85);
+    sweep(250,1800,.45,.28,'bandpass',1.1);
+    const c=loopSrc(crackBuf),cf=BQ('bandpass',2500,.8),cg=GN(0);cg.gain.setValueAtTime(.9,t);cg.gain.exponentialRampToValueAtTime(.001,t+.5);c.playbackRate.value=1.6;c.connect(cf);cf.connect(cg);cg.connect(master);c.start(t);c.stop(t+.55)}
   return{init,engine,
     ring(){[1046,1318,1568,2093].forEach((f,i)=>tone(f,.22,'triangle',.2,i*.06))},
     boom(){if(!ac)return;sweep(2600,90,1.6,1.0,'lowpass',.7);sweep(5000,1500,.35,.5,'highpass',.5);for(let i=0;i<7;i++)setTimeout(()=>sweep(3000,800,.12,.35,'bandpass',2),120+i*90+Math.random()*60)},
     gear(){tone(420,.07,'square',.1);tone(260,.1,'square',.1,.1);sweep(1800,600,.25,.15)},
-    whoosh(){sweep(300,2600,.55,.4,'bandpass',1.4)},
+    whoosh(){ignite()},
     warn(){tone(900,.12,'square',.14);tone(900,.12,'square',.14,.17)},
     click(){tone(1500,.03,'square',.08)},
     caution(){[0,.3,.6].forEach(w=>tone(620,.22,'sawtooth',.16,w,560))},
