@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>해안 내리막 스케이트 · 바다 마을을 타고 내려가요</title>
+<meta name="description" content="스케이트보드를 타고 바다가 보이는 언덕 마을 도로를 신나게 내려가는 3D 게임. 장애물은 점프로 넘고, 차는 피하세요!">
+<meta property="og:title" content="해안 내리막 스케이트 · 바다 마을을 타고 내려가요">
+<meta name="theme-color" content="#7cc4f5">
+<style>
+:root{--ink:#10243a;--acc:#ff8a2a}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#9fd6ff;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;color:#fff}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+.hud{position:fixed;left:14px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:5}
+.pill{background:rgba(16,36,58,.6);backdrop-filter:blur(6px);border-radius:999px;padding:7px 14px;font-weight:800;font-size:15px}
+.pill small{font-weight:700;opacity:.7;margin-right:5px}
+#jump{position:fixed;right:16px;bottom:max(18px,env(safe-area-inset-bottom));z-index:6;width:96px;height:96px;border-radius:50%;border:3px solid #fff;background:rgba(255,138,42,.9);color:#fff;font:900 17px inherit;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none}
+#jump.on{background:#ffd23d;color:#10243a;transform:scale(.94)}
+.touch #jump{display:block}
+.ov{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,30,50,.4);backdrop-filter:blur(3px)}
+.ov.hide{display:none}
+.card{background:rgba(14,34,56,.93);border:1px solid rgba(255,255,255,.15);border-radius:24px;padding:26px 28px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.card h1{margin:0 0 6px;font-size:29px;letter-spacing:-.02em}.card h1 em{font-style:normal;color:var(--acc)}
+.card p{margin:0 0 14px;opacity:.85;line-height:1.55;font-size:15px}
+.btn{display:inline-block;border:0;border-radius:16px;padding:14px 26px;font:800 18px inherit;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 8px 18px rgba(255,138,42,.4);margin:6px 4px 0}
+.btn.ghost{background:rgba(255,255,255,.14);box-shadow:none}
+.keys{font-size:13px;opacity:.75;margin-top:10px;line-height:1.7}
+kbd{background:rgba(255,255,255,.16);border-radius:6px;padding:2px 7px;font-weight:800}
+.big{font-size:54px;font-weight:900;margin:4px 0}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="hud"><div class="pill"><small>점수</small><b id="sc">0</b></div><div class="pill"><small>속도</small><b id="sp">0</b></div><div class="pill"><small>코인</small><b id="cn">0</b></div><div class="pill"><small>최고</small><b id="bs">0</b></div></div>
+<button id="jump">점프</button>
+<div class="ov" id="start"><div class="card">
+<h1>해안 내리막 <em>스케이트</em></h1>
+<p>바다가 보이는 언덕 마을 도로를 타고 내려가요.<br>콘·상자는 <b>점프</b>로 넘고, 자동차는 <b>피하세요</b>. 코인을 모으면 점수가 올라가요!</p>
+<button class="btn" id="go">출발하기 🛹</button>
+<button class="btn ghost" id="tilt" style="display:none">폰 기울기로 조종</button>
+<div class="keys">마우스/터치: 누른 채 좌우로 이동 · <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd><br><kbd>Space</kbd> / <kbd>↑</kbd> 점프 (모바일은 점프 버튼)</div>
+</div></div>
+<div class="ov hide" id="over"><div class="card">
+<h1>꽈당! 💥</h1><div class="big" id="fs">0</div><p id="fm"></p>
+<button class="btn" id="again">다시 도전</button>
+</div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $=id=>document.getElementById(id);
+const isTouch='ontouchstart' in window||navigator.maxTouchPoints>0;
+if(isTouch)document.body.classList.add('touch');
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+/* 하늘 */
+const sk=document.createElement('canvas');sk.width=2;sk.height=256;const sg=sk.getContext('2d'),gr=sg.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3f9be8');gr.addColorStop(.6,'#9fd6ff');gr.addColorStop(1,'#e6f4ff');sg.fillStyle=gr;sg.fillRect(0,0,2,256);
+const skyTex=new THREE.CanvasTexture(sk);skyTex.colorSpace=THREE.SRGBColorSpace;scene.background=skyTex;
+scene.fog=new THREE.Fog(0xcfe9ff,70,380);
+const cam=new THREE.PerspectiveCamera(66,1,.1,700);
+function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+scene.add(new THREE.HemisphereLight(0xffffff,0x6a9a7a,1.15));
+const sun=new THREE.DirectionalLight(0xfff0d0,2.2);sun.position.set(40,60,20);scene.add(sun);
+/* 구름 */
+const cloudMat=new THREE.MeshBasicMaterial({color:0xffffff,fog:false});
+const clouds=new THREE.Group();
+for(let i=0;i<14;i++){const g=new THREE.Group();const n=3+(i%3);for(let k=0;k<n;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(10+((i*7+k*3)%8),12,8),cloudMat);s.position.set(k*13-n*6,((k*5)%7)-3,(k%2)*5);s.scale.y=.7;g.add(s)}
+  g.position.set(-260+i*40+((i*37)%30),70+((i*13)%40),-380-((i*29)%120));clouds.add(g)}
+scene.add(clouds);
+/* 바다 */
+const WG=new THREE.PlaneGeometry(1000,1000,70,70);WG.rotateX(-Math.PI/2);
+const sea=new THREE.Mesh(WG,new THREE.MeshStandardMaterial({color:0x1fb1d8,roughness:.2,metalness:.15,flatShading:true}));scene.add(sea);
+const wp=WG.attributes.position;
+function waves(t,ox){for(let i=0;i<wp.count;i++){const x=wp.getX(i)+ox,z=wp.getZ(i);wp.setY(i,Math.sin(x*.05+t*1.2)*.4+Math.sin(z*.04+t*1.6)*.4)}wp.needsUpdate=true;WG.computeVertexNormals()}
+/* 도로 곡선·내리막 */
+const cxAt=d=>Math.sin(d*.010)*20+Math.sin(d*.0041+.8)*30;
+const SLOPE=.022,drop=dd=>-dd*SLOPE;
+const ROAD=7.5;
+const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+const STEP=8,N=62;
+const roadMat=new THREE.MeshStandardMaterial({color:0x4a4f5a,roughness:.9});
+const lineMat=new THREE.MeshStandardMaterial({color:0xffa31a,roughness:.7});
+const edgeMat=new THREE.MeshStandardMaterial({color:0xf4f4f0,roughness:.8});
+const sandMat=new THREE.MeshStandardMaterial({color:0xe9d6a4,roughness:1});
+const hillMat=new THREE.MeshStandardMaterial({color:0x6fae5a,roughness:1,flatShading:true});
+const wallMat=new THREE.MeshStandardMaterial({color:0xcfc7b8,roughness:1});
+const box=new THREE.BoxGeometry(1,1,1);
+const houseCols=[0xfff1dc,0xffd9c0,0xd8ecff,0xfff6a8,0xe5f5d0,0xffc9d4];
+const roofMat=new THREE.MeshStandardMaterial({color:0xd9622b,roughness:.8,flatShading:true});
+const roofGeo=new THREE.ConeGeometry(.75,.6,4);roofGeo.rotateY(Math.PI/4);
+const houseMats=houseCols.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9}));
+const segs=[];
+for(let k=0;k<N;k++){
+  const g=new THREE.Group();
+  const road=new THREE.Mesh(box,roadMat);road.scale.set(ROAD*2,.4,STEP+.4);road.position.y=-.2;g.add(road);
+  const cl=new THREE.Mesh(box,lineMat);cl.scale.set(.35,.05,STEP*.5);cl.position.set(0,.02,0);g.add(cl);
+  const eL=new THREE.Mesh(box,edgeMat);eL.scale.set(.25,.05,STEP+.4);eL.position.set(-ROAD+.4,.02,0);g.add(eL);
+  const eR=eL.clone();eR.position.x=ROAD-.4;g.add(eR);
+  const wall=new THREE.Mesh(box,wallMat);wall.scale.set(.7,1.1,STEP+.4);wall.position.set(-ROAD-.35,.55-.2,0);g.add(wall);
+  const sand=new THREE.Mesh(box,sandMat);sand.scale.set(26,14,STEP+.4);sand.position.set(-ROAD-13.7,-7.4,0);g.add(sand);
+  const hill=new THREE.Mesh(box,hillMat);g.add(hill);const back=new THREE.Mesh(box,new THREE.MeshStandardMaterial({color:0x5a9a64,roughness:1,flatShading:true}));g.add(back);
+  const house=new THREE.Group();const hb=new THREE.Mesh(box,houseMats[0]);const hr=new THREE.Mesh(roofGeo,roofMat);house.add(hb,hr);g.add(house);
+  scene.add(g);segs.push({g,i:k,hill,back,house,hb,hr})}
+function place(s){const d=s.i*STEP;s.g.userData.d=d;
+  const hh=1.2+hash(s.i*3)*2.2;s.hill.scale.set(60,hh+12,STEP+.4);s.hill.position.set(ROAD+30,hh/2-6,0);const bh=16+hash(s.i*23)*16;s.back.scale.set(70,bh+12,STEP+.4);s.back.position.set(ROAD+95,bh/2-6,0);
+  const showHouse=hash(s.i*11)>.35;s.house.visible=showHouse;
+  if(showHouse){const w=3+hash(s.i*5)*2.5,hgt=2.6+hash(s.i*7)*2;s.hb.material=houseMats[Math.floor(hash(s.i*13)*houseMats.length)];s.hb.scale.set(w,hgt,w);s.hb.position.y=hgt/2;
+    s.hr.scale.set(w*1.55,hgt*.4,w*1.55);s.hr.position.y=hgt+.3*hgt*.4;
+    s.house.position.set(ROAD+5+hash(s.i*17)*16,hh,(hash(s.i*19)-.5)*3)}}
+segs.forEach(place);
+/* 야자수 */
+const palms=[];
+for(let k=0;k<16;k++){const g=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,5,6),new THREE.MeshStandardMaterial({color:0x8a6240}));tr.position.y=2.5;g.add(tr);
+  for(let j=0;j<5;j++){const lf=new THREE.Mesh(new THREE.ConeGeometry(.6,3.4,4),new THREE.MeshStandardMaterial({color:0x3fa152,flatShading:true}));lf.position.set(Math.cos(j*1.26)*1.2,5.1,Math.sin(j*1.26)*1.2);lf.rotation.set(Math.sin(j*1.26)*1.3,0,-Math.cos(j*1.26)*1.3);g.add(lf)}
+  scene.add(g);palms.push({g,d:-1e9,off:0})}
+/* 장애물 & 코인 */
+const obst=[],coins=[];
+const coneMat=new THREE.MeshStandardMaterial({color:0xff6a1a,roughness:.6});
+const crateMat=new THREE.MeshStandardMaterial({color:0xb98a52,roughness:.9});
+const carCols=[0xe24b4b,0x3a74d8,0xf2c230,0x3dbd7a,0xeeeeee];
+function mkCone(){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.ConeGeometry(.5,1.3,10),coneMat);c.position.y=.65;const b=new THREE.Mesh(box,coneMat);b.scale.set(1.1,.12,1.1);b.position.y=.06;const st=new THREE.Mesh(new THREE.CylinderGeometry(.3,.37,.2,10),edgeMat);st.position.y=.7;g.add(c,b,st);return g}
+function mkCrate(){const m=new THREE.Mesh(box,crateMat);m.scale.set(1.5,1.3,1.5);m.position.y=.65;const g=new THREE.Group();g.add(m);return g}
+function mkCar(col){const g=new THREE.Group();const m=new THREE.MeshStandardMaterial({color:col,roughness:.4,metalness:.3});const b=new THREE.Mesh(box,m);b.scale.set(2.3,.95,4.6);b.position.y=.8;const t=new THREE.Mesh(box,new THREE.MeshStandardMaterial({color:0x9fd0ee,roughness:.2}));t.scale.set(2,.8,2.4);t.position.set(0,1.6,.2);g.add(b,t);
+  for(const [x,z] of [[-1.1,1.5],[1.1,1.5],[-1.1,-1.5],[1.1,-1.5]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.3,10),new THREE.MeshStandardMaterial({color:0x111}));w.rotation.z=Math.PI/2;w.position.set(x,.42,z);g.add(w)}return g}
+const TYPES=[{k:'cone',w:1.1,dz:.9,h:1.3,mk:mkCone},{k:'crate',w:1.5,dz:1.1,h:1.3,mk:mkCrate},{k:'car',w:2.3,dz:2.5,h:1.9,mk:null}];
+for(let k=0;k<14;k++){const holder=new THREE.Group();scene.add(holder);obst.push({holder,d:-1e9,ox:0,t:null,mesh:null})}
+const coinGeo=new THREE.CylinderGeometry(.55,.55,.14,16);coinGeo.rotateX(Math.PI/2);const coinMat=new THREE.MeshStandardMaterial({color:0xffd23a,emissive:0xb07a00,emissiveIntensity:.5,metalness:.6,roughness:.3});
+for(let k=0;k<30;k++){const m=new THREE.Mesh(coinGeo,coinMat);scene.add(m);coins.push({m,d:-1e9,ox:0,got:true})}
+let nextO=0,nextC=0,nextPalm=0;
+function spawn(dist){
+  while(nextO<dist+330){const d=nextO;nextO+=15+hash(d)*16;const o=obst.find(q=>q.d<dist-20);if(!o||d<60)continue;
+    const r=hash(d*3);const ty=r<.4?TYPES[0]:r<.65?TYPES[1]:TYPES[2];o.t=ty;o.d=d;o.ox=(hash(d*7)*2-1)*(ROAD-2.2);
+    while(o.holder.children.length)o.holder.remove(o.holder.children[0]);
+    o.holder.add(ty.k==='car'?mkCar(carCols[Math.floor(hash(d*9)*carCols.length)]):ty.mk())}
+  while(nextC<dist+330){const d=nextC;nextC+=40+hash(d+5)*30;if(d<40)continue;const ox=(hash(d*5)*2-1)*(ROAD-2.5);
+    for(let j=0;j<5;j++){const c=coins.find(q=>q.d<dist-20);if(!c)break;c.d=d+j*3;c.ox=ox;c.got=false;c.m.visible=true}}
+  while(nextPalm<dist+330){const d=nextPalm;nextPalm+=18+hash(d)*14;const p=palms.find(q=>q.d<dist-20);if(!p)continue;p.d=d;p.off=-ROAD-2.2-hash(d*3)*3}
+}
+/* 스케이터 */
+const sk8=new THREE.Group();
+const mOr=new THREE.MeshStandardMaterial({color:0xff7a1a,roughness:.6}),mBl=new THREE.MeshStandardMaterial({color:0x2d4f8c,roughness:.8}),mSk=new THREE.MeshStandardMaterial({color:0xf2c4a0,roughness:.8}),mHr=new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:.9}),mGr=new THREE.MeshStandardMaterial({color:0x4d9a4a,roughness:.8});
+const board=new THREE.Mesh(box,new THREE.MeshStandardMaterial({color:0xff5a2d,roughness:.5}));board.scale.set(.62,.09,1.9);board.position.y=.34;sk8.add(board);
+for(const [x,z] of [[-.25,-.65],[.25,-.65],[-.25,.65],[.25,.65]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.12,10),new THREE.MeshStandardMaterial({color:0xfafafa}));w.rotation.z=Math.PI/2;w.position.set(x,.2,z);sk8.add(w)}
+const body=new THREE.Group();sk8.add(body);
+const legL=new THREE.Mesh(box,mBl);legL.scale.set(.28,.85,.3);legL.position.set(-.22,.85,-.3);body.add(legL);
+const legR=legL.clone();legR.position.set(.22,.85,.35);body.add(legR);
+const torso=new THREE.Mesh(box,mOr);torso.scale.set(.75,.85,.45);torso.position.set(0,1.7,0);body.add(torso);
+const pack=new THREE.Mesh(box,mGr);pack.scale.set(.62,.8,.35);pack.position.set(0,1.72,.4);body.add(pack);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mSk);head.position.set(0,2.4,-.02);body.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.37,12,10,0,Math.PI*2,0,Math.PI*.55),mHr);hair.position.set(0,2.45,.03);body.add(hair);
+const armL=new THREE.Mesh(box,mOr);armL.scale.set(.2,.75,.2);armL.position.set(-.5,1.75,0);body.add(armL);
+const armR=armL.clone();armR.position.x=.5;body.add(armR);
+scene.add(sk8);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.9,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
+/* 입력 */
+const inp={px:undefined,tilt:false,tx:0};const keys={};let jumpReq=false;
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')jumpReq=true;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.code]=0});
+let pd=false;
+addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;pd=true;inp.px=(e.clientX/innerWidth)*2-1});
+addEventListener('pointermove',e=>{if(pd||e.pointerType==='mouse')inp.px=(e.clientX/innerWidth)*2-1});
+addEventListener('pointerup',()=>{pd=false;inp.px=undefined});
+$('jump').addEventListener('pointerdown',e=>{e.stopPropagation();jumpReq=true;$('jump').classList.add('on')});
+['pointerup','pointerleave','pointercancel'].forEach(t=>$('jump').addEventListener(t,()=>$('jump').classList.remove('on')));
+function onOri(e){if(e.gamma==null)return;const land=innerWidth>innerHeight;const g=land?e.beta:e.gamma;inp.tx=Math.max(-1,Math.min(1,g/28))}
+if(isTouch&&typeof DeviceOrientationEvent!=='undefined')$('tilt').style.display='inline-block';
+$('tilt').onclick=async()=>{try{if(DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return}}catch(e){return}
+  addEventListener('deviceorientation',onOri);inp.tilt=true;$('tilt').textContent='기울기 조종 켜짐 ✓'};
+/* 상태 */
+let state='ready',dist=0,speed=0,px=0,pv=0,py=0,vy=0,coinsN=0,t=0,best=+(localStorage.getItem('coast_best')||0);
+$('bs').textContent=best;
+function reset(){dist=0;speed=22;px=0;pv=0;py=0;vy=0;coinsN=0;nextO=0;nextC=0;nextPalm=0;obst.forEach(o=>o.d=-1e9);coins.forEach(c=>{c.d=-1e9;c.m.visible=false});palms.forEach(p=>p.d=-1e9);segs.forEach((s,k)=>{s.i=k;place(s)});spawn(0)}
+function start(){reset();state='play';$('start').classList.add('hide');$('over').classList.add('hide')}
+function crash(why){if(state!=='play')return;state='dead';const s=Math.floor(dist/10)+coinsN*10;if(s>best){best=s;localStorage.setItem('coast_best',best)}
+  $('fs').textContent=s+'점';$('fm').textContent=why+' · 코인 '+coinsN+'개'+(s>=best&&s>0?' · 🏆 최고 기록!':'');$('bs').textContent=best;$('over').classList.remove('hide')}
+$('go').onclick=start;$('again').onclick=start;
+addEventListener('keydown',e=>{if(e.code==='Enter'&&state!=='play')start()});
+let last=performance.now();
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+  if(state==='play'){
+    speed+=((22+Math.min(30,dist/70))-speed)*Math.min(1,dt*1.5);dist+=speed*dt;
+    const lim=ROAD-1.1;let target=null,ax=0;
+    if(keys.ArrowLeft||keys.KeyA)ax-=1;if(keys.ArrowRight||keys.KeyD)ax+=1;
+    if(inp.px!==undefined)target=inp.px*lim*1.15;if(inp.tilt)target=inp.tx*lim;
+    if(target!==null){const want=(target-px)*5;pv+=(want-pv)*Math.min(1,dt*10)}else{pv+=(ax*13-pv)*Math.min(1,dt*8)}
+    px+=pv*dt;if(Math.abs(px)>lim){px=Math.sign(px)*lim;pv*=.3}
+    if(jumpReq&&py<=0.001){vy=10.5}jumpReq=false;
+    if(py>0||vy>0){vy-=30*dt;py+=vy*dt;if(py<=0){py=0;vy=0}}
+    spawn(dist);
+    for(const o of obst){if(o.t&&Math.abs(o.d-dist)<o.t.dz+.5&&Math.abs(o.ox-px)<o.t.w/2+.45&&py<o.t.h-.15)crash(o.t.k==='car'?'자동차에 부딪혔어요':'장애물에 걸렸어요')}
+    for(const c of coins){if(!c.got&&Math.abs(c.d-dist)<1.2&&Math.abs(c.ox-px)<1.4&&py<2.4){c.got=true;c.m.visible=false;coinsN++}}
+    $('sc').textContent=Math.floor(dist/10)+coinsN*10;$('sp').textContent=Math.round(speed*3.6);$('cn').textContent=coinsN;
+  }
+  const c0=cxAt(dist);
+  for(const s of segs){if(s.i*STEP<dist-30){s.i+=N;place(s)}
+    const d=s.i*STEP,dd=d-dist,c=cxAt(d),yaw=Math.atan2(-(cxAt(d+STEP)-c),STEP);
+    s.g.position.set(c,drop(dd),-dd);s.g.rotation.set(-Math.atan(SLOPE),yaw,0,'YXZ')}
+  for(const o of obst){const dd=o.d-dist;o.holder.position.set(cxAt(o.d)+o.ox,drop(dd),-dd);o.holder.visible=o.d>-1e8}
+  for(const q of coins){const dd=q.d-dist;q.m.position.set(cxAt(q.d)+q.ox,drop(dd)+1.1,-dd);q.m.rotation.y=t*3}
+  for(const p of palms){const dd=p.d-dist;p.g.position.set(cxAt(p.d)+p.off,drop(dd),-dd);p.g.visible=p.d>-1e8}
+  // 스케이터
+  const lean=state==='play'?-pv/12:0;
+  sk8.position.set(c0+px,py,0);sk8.rotation.y=Math.PI+(state==='play'?pv*.03:0)+0;sk8.rotation.y=Math.PI*0+(-pv*.04);
+  body.rotation.z+=((lean*.35)-body.rotation.z)*Math.min(1,dt*8);body.rotation.x=(py>0.05?-.18:0);
+  armL.rotation.z=.9+Math.sin(t*6)*.05+(py>0?.5:0);armR.rotation.z=-.9-Math.sin(t*6)*.05-(py>0?.5:0);
+  sk8.visible=state!=='dead'||true;
+  shadow.position.set(c0+px,.03,0);shadow.scale.setScalar(Math.max(.5,1-py*.25));
+  // 카메라
+  const tx=c0+px*.55,ty=3.3;cam.position.x+=(tx-cam.position.x)*Math.min(1,dt*6);cam.position.y=ty;cam.position.z=7.2;
+  cam.lookAt(c0+px*.4+(cxAt(dist+45)-c0)*.28,1.6-1.0,-18);cam.rotation.z=-pv*.004;
+  clouds.position.x=c0;sea.position.set(c0,-10,0);waves(t,c0);
+  renderer.render(scene,cam);
+}
+reset();requestAnimationFrame(frame);
+</script></body></html>
