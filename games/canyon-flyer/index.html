@@ -49,16 +49,22 @@ if(isTouch)document.body.classList.add('touch');
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();
-const SKY=0xffa86b;scene.background=new THREE.Color(SKY);scene.fog=new THREE.Fog(0xffb98a,60,420);
-const cam=new THREE.PerspectiveCamera(70,1,.1,700);
-function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+const SKY=0xf29a6c;scene.background=new THREE.Color(SKY);scene.fog=new THREE.Fog(0xf2a074,70,430);
+const TL=new THREE.TextureLoader();
+const tex=n=>new Promise(r=>TL.load('img/'+n+'.webp',t=>{t.colorSpace=THREE.SRGBColorSpace;r(t)}));
+const [tShip,tRock,tRing,tBd]=await Promise.all(['ship','rock','ring','backdrop'].map(tex));
+const spr=(t,w,h)=>{const g=new THREE.PlaneGeometry(w,h);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.4,side:THREE.DoubleSide}));return m};
+const bd=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tBd,fog:false,depthWrite:false}));bd.position.set(0,0,-600);bd.renderOrder=-1;
+const BDAR=1280/720;
+function sizeBd(){const hh=2*600*Math.tan(cam.fov*Math.PI/360)*1.15;const k=Math.max(1,cam.aspect/BDAR);bd.scale.set(hh*BDAR*k,hh*k,1)}
+const cam=new THREE.PerspectiveCamera(70,1,.1,700);scene.add(cam);cam.add(bd);
+function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();sizeBd()}addEventListener('resize',resize);
 scene.add(new THREE.HemisphereLight(0xffe2c4,0x2a4a66,1.05));
-const sun=new THREE.DirectionalLight(0xffd9a8,2.2);sun.position.set(-40,50,-120);scene.add(sun);
-const sunBall=new THREE.Mesh(new THREE.SphereGeometry(40,24,16),new THREE.MeshBasicMaterial({color:0xfff0c8,fog:false}));sunBall.position.set(0,70,-560);scene.add(sunBall);
+const sun=new THREE.DirectionalLight(0xffd9a8,1.4);sun.position.set(-40,50,-120);scene.add(sun);
 
 /* 물 */
 const WG=new THREE.PlaneGeometry(900,900,90,90);WG.rotateX(-Math.PI/2);
-const water=new THREE.Mesh(WG,new THREE.MeshStandardMaterial({color:0x1d6f8f,roughness:.18,metalness:.25,flatShading:true}));scene.add(water);
+const water=new THREE.Mesh(WG,new THREE.MeshStandardMaterial({color:0x2a8aa0,roughness:.7,metalness:0,flatShading:true}));scene.add(water);
 const wp=WG.attributes.position;
 function waves(t,dist,cx){for(let i=0;i<wp.count;i++){const x=wp.getX(i)+cx,z=wp.getZ(i)-dist;wp.setY(i,Math.sin(x*.07+t*1.3)*.35+Math.sin(z*.05+t*1.7)*.4+Math.sin((x+z)*.11+t*2.2)*.15)}wp.needsUpdate=true;WG.computeVertexNormals()}
 
@@ -67,8 +73,8 @@ const cxAt=d=>Math.sin(d*.009)*16+Math.sin(d*.0037+1.3)*26;
 const halfAt=d=>Math.max(11,21-d/260);
 const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 const STEP=7,N=66;
-const rockMat=new THREE.MeshStandardMaterial({color:0x9a5a3c,roughness:.95,flatShading:true});
-const rockMat2=new THREE.MeshStandardMaterial({color:0x6f4030,roughness:.95,flatShading:true});
+const rockMat=new THREE.MeshStandardMaterial({color:0xd0794a,roughness:.95,flatShading:true});
+const rockMat2=new THREE.MeshStandardMaterial({color:0xa85c3a,roughness:.95,flatShading:true});
 const box=new THREE.BoxGeometry(1,1,1);
 const segs=[];
 for(let k=0;k<N;k++){const L=new THREE.Mesh(box,k%2?rockMat:rockMat2),R=new THREE.Mesh(box,k%2?rockMat2:rockMat);scene.add(L,R);segs.push({L,R,i:k})}
@@ -79,29 +85,18 @@ segs.forEach(place);
 
 /* 바위 기둥 & 링 */
 const pillars=[],rings=[];
-const pGeo=new THREE.CylinderGeometry(1.5,2.4,1,7);const pMat=new THREE.MeshStandardMaterial({color:0x7d4a33,roughness:1,flatShading:true});
-const ringGeo=new THREE.TorusGeometry(3.4,.35,10,28);const ringMat=new THREE.MeshStandardMaterial({color:0x7be8ff,emissive:0x2ac8ff,emissiveIntensity:1.6,roughness:.3});
-for(let k=0;k<9;k++){const m=new THREE.Mesh(pGeo,pMat);scene.add(m);pillars.push({m,d:-1e9,x:0,h:0})}
-for(let k=0;k<7;k++){const m=new THREE.Mesh(ringGeo,ringMat.clone());scene.add(m);rings.push({m,d:-1e9,x:0,y:0,got:false})}
+const RA=tRock.image.width/tRock.image.height;
+for(let k=0;k<9;k++){const m=spr(tRock,1,1);scene.add(m);pillars.push({m,d:-1e9,x:0,h:0,w:3})}
+for(let k=0;k<7;k++){const m=spr(tRing,7.2,7.2);scene.add(m);rings.push({m,d:-1e9,x:0,y:0,got:false})}
 let nextP=0,nextR=0;
 function spawnAhead(dist){
-  while(nextP<dist+420){const d=nextP;nextP+=34+hash(d)*30;const p=pillars.find(o=>o.d<dist-30);if(!p||d<120)continue;const c=cxAt(d),h=halfAt(d);p.d=d;p.x=c+(hash(d*3)*2-1)*(h-5);p.h=6+hash(d*7)*6;p.m.scale.set(1,p.h+4,1);p.m.position.y=p.h/2-2}
-  while(nextR<dist+420){const d=nextR;nextR+=48+hash(d+9)*32;const r=rings.find(o=>o.d<dist-30);if(!r||d<80)continue;const c=cxAt(d),h=halfAt(d);r.d=d;r.x=c+(hash(d*5)*2-1)*(h-6);r.y=3+hash(d*11)*9;r.got=false;r.m.material.emissiveIntensity=1.6;r.m.visible=true}
+  while(nextP<dist+420){const d=nextP;nextP+=34+hash(d)*30;const p=pillars.find(o=>o.d<dist-30);if(!p||d<120)continue;const c=cxAt(d),h=halfAt(d);p.d=d;p.x=c+(hash(d*3)*2-1)*(h-5);p.h=5+hash(d*7)*4;const H=p.h+3.5;p.m.scale.set(H*RA,H,1);p.w=H*RA*.3;p.m.position.y=H/2-1.2}
+  while(nextR<dist+420){const d=nextR;nextR+=48+hash(d+9)*32;const r=rings.find(o=>o.d<dist-30);if(!r||d<80)continue;const c=cxAt(d),h=halfAt(d);r.d=d;r.x=c+(hash(d*5)*2-1)*(h-6);r.y=3+hash(d*11)*9;r.got=false;r.m.visible=true}
 }
 
 /* 우주선 */
-const ship=new THREE.Group();
-const hullM=new THREE.MeshStandardMaterial({color:0xeef3f8,roughness:.35,metalness:.5});
-const accM=new THREE.MeshStandardMaterial({color:0xff5a2d,roughness:.4,metalness:.3});
-const body=new THREE.Mesh(new THREE.ConeGeometry(.75,4.4,10),hullM);body.rotation.x=-Math.PI/2;ship.add(body);
-const cap=new THREE.Mesh(new THREE.CircleGeometry(.76,10),new THREE.MeshStandardMaterial({color:0x2b3440,metalness:.7,roughness:.5}));cap.position.z=2.21;ship.add(cap);const core=new THREE.Mesh(new THREE.CircleGeometry(.34,12),new THREE.MeshBasicMaterial({color:0x9ff0ff}));core.position.z=2.23;ship.add(core);
-const wingG=new THREE.BoxGeometry(5.2,.16,1.5);const wing=new THREE.Mesh(wingG,hullM);wing.position.set(0,-.05,.9);ship.add(wing);
-for(const s of[-1,1]){const tip=new THREE.Mesh(new THREE.BoxGeometry(.18,.9,1.1),accM);tip.position.set(s*2.55,.3,1.0);ship.add(tip);
-  const eng=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,1.4,10),new THREE.MeshStandardMaterial({color:0x44505e,metalness:.7,roughness:.4}));eng.rotation.x=Math.PI/2;eng.position.set(s*1.35,-.1,1.5);ship.add(eng)}
-const fin=new THREE.Mesh(new THREE.BoxGeometry(.14,1.1,1.2),accM);fin.position.set(0,.6,1.5);ship.add(fin);
-const flames=[];
-for(const s of[-1,1]){const f=new THREE.Mesh(new THREE.ConeGeometry(.28,1,10),new THREE.MeshBasicMaterial({color:0x7be8ff,transparent:true,opacity:.65}));f.rotation.x=Math.PI/2;f.position.set(s*1.35,-.1,2.3);ship.add(f);flames.push(f)}
-const glow=new THREE.PointLight(0x7be8ff,1.2,12);glow.position.set(0,0,2.8);ship.add(glow);
+const SA=tShip.image.width/tShip.image.height;
+const ship=spr(tShip,5.8,5.8/SA);const flames=[];
 scene.add(ship);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.8,20),new THREE.MeshBasicMaterial({color:0x06202c,transparent:true,opacity:.4}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
 
@@ -152,7 +147,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     const c=cxAt(dist),h=halfAt(dist);
     if(Math.abs(sx-c)>h-1.0)crash('협곡 벽에 부딪혔어요');
     if(sy<.9)crash('물에 닿았어요');
-    for(const p of pillars){if(Math.abs(p.d-dist)<2&&Math.abs(p.x-sx)<2.8&&sy<p.h+.8)crash('바위 기둥에 부딪혔어요')}
+    for(const p of pillars){if(Math.abs(p.d-dist)<2&&Math.abs(p.x-sx)<p.w+1.0&&sy<p.h+.4)crash('바위 기둥에 부딪혔어요')}
     for(const r of rings){if(!r.got&&Math.abs(r.d-dist)<1.6){if(Math.hypot(r.x-sx,r.y-sy)<3.6){r.got=true;orbs++;r.m.visible=false}else if(r.d<dist-1.6)r.got=true}}
     score=Math.floor(dist/10)+orbs*100;$('sc').textContent=score;$('sp').textContent=Math.round(speed*3.6);
   }
@@ -160,19 +155,19 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   // 세그먼트 재활용
   for(const s of segs){if(s.i*STEP<dist-30){s.i+=N;place(s)}s.L.position.z=-(s.i*STEP-dist);s.R.position.z=s.L.position.z}
   for(const p of pillars){p.m.position.x=p.x;p.m.position.z=-(p.d-dist)}
-  for(const r of rings){r.m.position.set(r.x,r.y,-(r.d-dist));r.m.rotation.z=t*1.5}
+  for(const r of rings){r.m.position.set(r.x,r.y,-(r.d-dist));r.m.scale.setScalar(1+Math.sin(t*4+r.d)*.03)}
   // 우주선
   const lean=state==='play'?-vx/26:0,pit=state==='play'?vy/15:0;
-  ship.position.set(sx,sy,0);ship.rotation.z+=((lean*.9)-ship.rotation.z)*Math.min(1,dt*8);ship.rotation.x+=((pit*.35)-ship.rotation.x)*Math.min(1,dt*8);ship.rotation.y=-vx*.012;
-  const fl=(inp.boost&&state==='play')?2.6:1.1+Math.sin(t*40)*.15;flames.forEach(f=>{f.scale.set(1,fl,1);f.position.z=1.8+fl*.5});
+  ship.position.set(sx,sy,0);ship.rotation.z+=((lean*1.1+(-vy/15)*0)-ship.rotation.z)*Math.min(1,dt*6);
+  {const bs=(inp.boost&&state==='play')?1.1:1+Math.sin(t*30)*.012;const sq=1-Math.min(.3,Math.abs(vx)/26*.3);ship.scale.set(bs*sq,bs*(1+Math.min(.08,Math.abs(vx)/26*.08)),1);ship.position.y+=Math.sin(t*3)*.12}
   ship.visible=state!=='dead';
   shadow.position.set(sx,.12,0);shadow.scale.setScalar(Math.max(.4,1-sy/22));shadow.visible=ship.visible;
   // 카메라
   const tx=sx*.85+(c*.15),ty=sy*.7+3.6;cam.position.x+=(tx-cam.position.x)*Math.min(1,dt*5);cam.position.y+=(ty-cam.position.y)*Math.min(1,dt*5);cam.position.z=9.5;
   cam.lookAt(sx*.9+(cxAt(dist+70)-c)*.35,sy*.8+.8,-16);cam.rotation.z=-vx*.004;
-  cam.fov+=(((inp.boost&&state==='play')?82:70)-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();
+  cam.fov+=(((inp.boost&&state==='play')?82:70)-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();sizeBd();
   waves(t,dist,sx);water.position.set(sx,0,0);
   renderer.render(scene,cam);
 }
-reset();requestAnimationFrame(frame);
+resize();reset();requestAnimationFrame(frame);
 </script></body></html>
