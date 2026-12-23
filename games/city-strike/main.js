@@ -21,7 +21,7 @@ void main(){vec2 d=u-uC;float r=length(d*vec2(uA,1.));float k=uB*smoothstep(.34,
  c*=1.-.16*smoothstep(.5,1.,length(u-.5)*1.25);gl_FragColor=vec4(pow(max(c,0.),vec3(1./2.2)),1.);}`});
 const pq=new THREE.Mesh(new THREE.PlaneGeometry(2,2),post);pq.frustumCulled=false;const pscene=new THREE.Scene();pscene.add(pq);const pcam=new THREE.Camera();
 const hud=$('h'),hx=hud.getContext('2d');let W=1,Hh=1,UI=1;
-function size(){W=innerWidth;Hh=innerHeight;renderer.setPixelRatio(PR);renderer.setSize(W,Hh,false);rt.setSize(W*PR|0,Hh*PR|0);cam.aspect=ckCam.aspect=W/Hh;const q=Math.min(devicePixelRatio||1,2);hud.width=W*q;hud.height=Hh*q;hx.setTransform(q,0,0,q,0,0);UI=clamp(Math.min(W,Hh)/760,.68,1.25);post.uniforms.uA.value=W/Hh}
+function size(){W=innerWidth;Hh=innerHeight;renderer.setPixelRatio(PR);renderer.setSize(W,Hh,false);rt.setSize(W*PR|0,Hh*PR|0);cam.aspect=ckCam.aspect=W/Hh;const q=Math.min(devicePixelRatio||1,2);hud.width=W*q;hud.height=Hh*q;hx.setTransform(q,0,0,q,0,0);UI=clamp(Math.min(W,Hh)/760,.68,1.25);post.uniforms.uA.value=Math.min(W/Hh,1.45)}
 /* ───────── 빛 ───────── */
 const sun=new THREE.DirectionalLight(0xffecd0,4.7);sun.castShadow=true;sun.shadow.mapSize.set(LOW?1024:2048,LOW?1024:2048);{const c=sun.shadow.camera,s=1100;c.left=c.bottom=-s;c.right=c.top=s;c.near=10;c.far=6000;sun.shadow.bias=-.0006;sun.shadow.normalBias=1.2}
 scene.add(sun,sun.target,new THREE.HemisphereLight(0xa9cdf6,0x6b6a55,1.5));
