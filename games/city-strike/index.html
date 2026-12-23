@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>도심 전투기 · 해안 도시 상공 작전</title>
+<meta name="description" content="전투기를 몰고 해안 도시 위를 초음속으로 날며 적 시설을 무너뜨리는 3D 비행 게임. PC와 휴대폰에서 바로 플레이하세요.">
+<meta property="og:title" content="도심 전투기 · 해안 도시 상공 작전">
+<meta property="og:image" content="https://binder-games.vercel.app/assets/thumbs/city-strike.jpg">
+<meta name="theme-color" content="#2f6fd6">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#5b9ae0;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;color:#fff}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#c{z-index:1}#h{z-index:2;pointer-events:none}
+.play{cursor:none}
+.ov{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(90deg,rgba(6,20,40,.72),rgba(6,20,40,.12) 60%,transparent)}
+.ov.hide{display:none}.box{max-width:560px}
+h1{margin:0;font-size:clamp(44px,8vw,92px);line-height:1;letter-spacing:-.05em;font-weight:900;text-shadow:0 4px 30px rgba(0,20,50,.4)}
+.box p{margin:18px 0 22px;font-size:17px;line-height:1.6;max-width:34em;text-shadow:0 1px 8px rgba(0,20,50,.6)}
+button{font:800 18px/1 inherit;font-family:inherit;border:0;color:#fff;cursor:pointer}
+.go{background:#e5482d;padding:19px 34px;border-radius:6px;font-size:20px}.go:hover{background:#f55a3d}.go:disabled{background:#5a6b7d}
+.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+table{margin-top:26px;border-collapse:collapse;font-size:14.5px}td{padding:4px 18px 4px 0;text-shadow:0 1px 6px rgba(0,20,50,.7)}td:first-child{font-weight:800;color:#ffd977;white-space:nowrap}
+.touch .pc{display:none}.mo{display:none}.touch .mo{display:table}
+#sum{font-size:16px;margin:16px 0 24px}#sum td{font-size:17px}
+.tb{position:fixed;z-index:6;display:none}.touch.play .tb{display:block}
+.tb button{position:absolute;border-radius:50%;background:rgba(10,30,55,.45);border:2px solid rgba(255,255,255,.65);width:68px;height:68px;font-size:14px;touch-action:none}
+.tb button.on{background:rgba(229,72,45,.8)}
+#R{right:max(14px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));width:190px;height:210px}
+#bG{right:0;bottom:0;width:92px;height:92px}#bM{right:98px;bottom:8px}#bF{right:92px;bottom:84px}#bB{right:8px;bottom:102px}
+#V{right:14px;top:max(74px,env(safe-area-inset-top))}#V button{position:static;width:52px;height:52px;font-size:12px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c"></canvas><canvas id="h"></canvas>
+<div class="tb" id="R"><button id="bG">기관포</button><button id="bM">미사일</button><button id="bF">플레어</button><button id="bB">부스터</button></div>
+<div class="tb" id="V"><button id="bV">시점</button></div>
+<div class="ov" id="start"><div class="box"><h1>도심<br>전투기</h1>
+<p>주민 대피가 끝난 가상의 해안 도시. 점령군이 숨긴 시설을 찾아 무너뜨리고, 요격기와 미사일을 따돌리세요.</p>
+<button class="go" id="go" disabled>도시 만드는 중…</button>
+<table class="pc"><tr><td>마우스 · 방향키</td><td>조종</td></tr><tr><td>왼쪽 클릭 · Space</td><td>기관포</td></tr><tr><td>오른쪽 클릭 · F</td><td>유도 미사일</td></tr><tr><td>X</td><td>플레어 (미사일 회피)</td></tr><tr><td>W · Shift / S</td><td>가속 / 감속</td></tr><tr><td>V</td><td>조종석 시점</td></tr></table>
+<table class="mo"><tr><td>화면 왼쪽 끌기</td><td>조종</td></tr><tr><td>오른쪽 버튼</td><td>기관포 · 미사일 · 플레어 · 부스터</td></tr></table>
+</div></div>
+<div class="ov hide" id="over"><div class="box"><h1 id="ot">작전 완료</h1><div id="sum"></div><button class="go" id="again">다시 출격</button></div></div>
+<script type="module" src="main.js"></script>
+</body></html>
